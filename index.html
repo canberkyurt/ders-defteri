@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="tr" data-app>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ders defteri</title>
+<meta name="description" content="Apple Pencil ile sade ders notu defteri">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#17181b" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ders defteri">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="icon" href="simge-192.png">
+<style>
+@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(lexend-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(lexend-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Caveat;font-weight:600;font-display:swap;src:url(caveat-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Caveat;font-weight:600;font-display:swap;src:url(caveat-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+#kur{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:grid;place-items:center;padding:30px 22px}
+#kur div{max-width:430px}#kur img{width:104px;height:104px;border-radius:24px;display:block;margin-bottom:22px}
+#kur h1{font-size:34px;line-height:1.1;font-weight:600;margin:0 0 12px}#kur ol{padding-left:22px;margin:0 0 22px;font-size:17px}#kur li{margin:10px 0}#kur p{color:var(--soft);font-size:15px}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17181b);--ink:light-dark(#1b1d22,#f1f1ee);--soft:light-dark(#5d6068,#a9abb2);--line:light-dark(#dcdcd8,#34363c);--desk:light-dark(#dddcd7,#0d0e10);--on:light-dark(#1b1d22,#f1f1ee);--onink:light-dark(#ffffff,#17181b);--red:light-dark(#c8232c,#ff6b70);--pop:light-dark(#ffffff,#24262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid #1d56b8;outline-offset:2px}
+.solid{background:var(--on);color:var(--onink);border-radius:10px;min-height:44px;padding:0 18px;font-weight:500}
+.plain{border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px}
+.danger{color:var(--red)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 22px) max(5vw,18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(5vw,18px,env(safe-area-inset-left,0px))}
+#home header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+#home h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:600;margin:0;flex:1;letter-spacing:-.02em}
+.stat{font-size:14px;color:var(--soft)}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:30px 26px;max-width:1240px}
+.book{position:relative;aspect-ratio:3/4}
+.book>.open{position:absolute;inset:0;width:100%;border-radius:4px 14px 14px 4px;background:var(--c);box-shadow:5px 6px 0 -1px light-dark(#e9e8e3,#3a3c42),6px 7px 0 0 light-dark(#bdbcb6,#4c4e55);transition:transform .15s}
+.book>.open:active{transform:scale(.98)}
+.book>.open::before{content:"";position:absolute;inset:0 auto 0 0;width:11%;background:#0003;border-radius:4px 0 0 4px}
+.tag{position:absolute;left:19%;right:9%;top:16%;min-height:34%;background:#fff;color:#1b1d22;border-radius:8px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #c8232c;padding:14px 12px 10px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.tag b{font:600 28px/1 Caveat,cursive;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag span{font-size:13px;color:#5d6068;margin-top:6px}
+.book>.dots{position:absolute;right:4px;bottom:4px;width:48px;height:48px;color:#fff;display:grid;place-items:center}
+.add{aspect-ratio:3/4;border:2.5px dashed var(--soft);border-radius:4px 14px 14px 4px;display:grid;place-content:center;gap:8px;justify-items:center;font-weight:500;width:100%}
+#fold{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:30px 26px;max-width:1240px}
+.dos{position:relative;aspect-ratio:4/3}
+.dos::before{content:"";position:absolute;left:0;top:0;width:44%;height:24%;background:var(--c);filter:brightness(.78);border-radius:12px 12px 0 0}
+.dos::after{content:"";position:absolute;inset:9% 0 0;background:var(--c);filter:brightness(.78);border-radius:0 12px 14px 14px}
+.dos .sheet{position:absolute;z-index:1;left:5%;right:5%;top:14%;height:40%;background:#fff;border-radius:5px;box-shadow:0 0 0 1px #0002}
+.dos .sheet+.sheet{top:18%;left:3.500%;right:3.500%}
+.dos .open{position:absolute;z-index:2;inset:24% 0 0;width:100%;background:var(--c);border-radius:10px 10px 14px 14px;box-shadow:0 -1px 0 #fff5 inset,0 -2px 5px #0003;transition:transform .15s;transform-origin:bottom}
+.dos button.open:active{transform:scaleY(.95)}
+.dos .tag{left:8%;right:22%;top:14%;min-height:58%;padding:10px 12px}
+.dos .tag b{-webkit-line-clamp:2}
+.dos>.dots{position:absolute;z-index:3;right:4px;bottom:4px;width:48px;height:48px;color:#fff;display:grid;place-items:center}
+#fold .add{aspect-ratio:4/3;border-radius:12px}
+#home h2{font-size:20px;font-weight:600;margin:40px 0 18px}
+#hb{margin-left:-10px}
+#first{max-width:430px;margin:2vh auto 0;text-align:center}
+#first .dos{max-width:360px;margin:0 auto 32px;--c:#1d56b8}
+#first .tag{right:8%}
+#first input{font:600 32px/1.2 Caveat,cursive;text-align:center;border:0;border-bottom:2px solid #9db7d9;background:none;color:#1b1d22;width:100%;border-radius:0;outline-offset:6px}
+#first input::placeholder{color:#7b7e86}
+#first label{font-size:14px;color:#5d6068}
+</style>
+<section id="kur" hidden><div><img src="simge-192.png" alt=""><h1>Ders defterini ana ekrana ekle</h1>
+<ol><li>Safari’de <b>Paylaş</b> düğmesine dokun.</li><li><b>Ana Ekrana Ekle</b>’yi seç.</li><li>“Web uygulaması olarak aç” seçeneği çıkarsa açık kalsın, sonra <b>Ekle</b>’ye dokun.</li><li>Bundan sonra defteri ana ekrandaki simgesinden aç.</li></ol>
+<p>Tarayıcıda yazdıkların ana ekrandaki uygulamada görünmez, bu yüzden önce kur.</p><button class="plain" id="kurx">Yine de tarayıcıda aç</button></div></section>
+<main id="home">
+  <header><button class="ib" id="hb" aria-label="Dosyalarıma dön" hidden></button><h1 id="ht">Dosyalarım</h1><button class="ib" id="hd" aria-label="Dosyayı düzenle" hidden></button><span class="stat" id="stat1" role="status"></span><button class="plain" id="yb">Yedek</button></header>
+  <div id="wait" class="stat">Defterlerin yükleniyor…</div>
+  <form id="first" hidden>
+    <div class="dos"><span class="sheet"></span><span class="sheet"></span><div class="open"><div class="tag"><label for="firstName">Dosyanın adı</label><input id="firstName" maxlength="60" autocomplete="off" placeholder="yaz…"></div></div></div>
+    <button class="solid" id="firstGo">İlk dosyamı aç</button>
+  </form>
+  <div id="fold" hidden></div>
+  <h2 id="lt" hidden>Dosyaya koymadığın defterler</h2>
+  <div id="shelf" hidden></div>
+</main>
+
+<style>
+#ed{height:100%;display:flex;flex-direction:column}
+#bar{display:flex;flex-wrap:wrap;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 4px) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));z-index:3}
+.lead{display:flex;align-items:center;flex:1 1 120px;gap:4px}
+.lead div{line-height:1.2}.lead b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead .stat{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.acts{display:flex}
+.mid{order:3;flex:1 0 100%;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;gap:2px}
+.mid::-webkit-scrollbar{display:none}
+#tools,#opts{display:flex;align-items:center;flex:none;gap:2px}
+#opts{margin-left:8px;padding-left:10px;border-left:1px solid var(--line);gap:0;min-height:44px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}
+.ib:disabled{opacity:.3}
+.ib[aria-pressed=true],.ib[aria-expanded=true]{background:var(--on);color:var(--onink)}
+.sw{width:40px;height:44px;display:grid;place-items:center;flex:none}
+.sw i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px light-dark(#0002,#fff5)}
+.sw[aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--ink)}
+.wd{width:42px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}
+.wd i{border-radius:9px;background:var(--ink);width:24px;height:var(--h)}
+.wd.r i{width:var(--h);border-radius:50%}
+.wd[aria-pressed=true]{background:light-dark(#e6e5e0,#3a3c42)}
+.tx{height:40px;padding:0 13px;border-radius:10px;font-size:15px;flex:none;white-space:nowrap}
+.tx[aria-pressed=true]{background:light-dark(#e6e5e0,#3a3c42);font-weight:500}
+.gap{width:1px;height:26px;background:var(--line);margin:0 7px;flex:none}
+.st{display:flex;align-items:center;font-size:15px;flex:none}.st output{min-width:1.6em;text-align:center;font-weight:600}
+.hint{font-size:14px;color:var(--soft);white-space:nowrap}
+#stage{position:relative;flex:1;overflow:hidden;background:var(--desk);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#zoom{position:absolute;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px #0002}
+#zoom .tx{padding:0 4px;min-width:58px;height:44px}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#live{pointer-events:none}
+#more{position:absolute;left:0;top:0;height:64px;border:2.5px dashed var(--soft);border-radius:12px;font-weight:500;color:var(--ink)}
+#selbar{position:absolute;display:flex;align-items:center;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #0003;padding:0 4px;max-width:calc(100% - 16px);overflow-x:auto}
+#pop{position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:8px;width:min(340px,calc(100% - 16px));max-height:calc(100% - 16px);overflow-y:auto;background:var(--pop);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px #0004;padding:16px;z-index:4;display:grid;gap:14px}
+#pop h2{font-size:15px;font-weight:600;margin:0 0 8px}
+.papers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.papers button{font-size:13px;display:grid;gap:5px;justify-items:center}
+.papers i{width:100%;aspect-ratio:3/4;border-radius:6px;background:#fff;border:1px solid #bdbcb6}
+.papers [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+.p-cizgili{background:repeating-linear-gradient(#fff 0 9px,#a9c3e2 9px 10px)!important}
+.p-kareli{background:repeating-linear-gradient(#0000 0 8px,#a9c3e2 8px 9px),repeating-linear-gradient(90deg,#fff 0 8px,#a9c3e2 8px 9px)!important}
+.p-noktali{background:radial-gradient(circle,#7d9cc4 1px,#fff 1.4px) 0 0/9px 9px!important}
+#pal{display:grid;grid-template-rows:repeat(4,44px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-items:center}#pal .sw{width:100%}#pal .sw i{width:32px;height:32px}
+.bgs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.bgs button{height:44px;border-radius:8px;background:var(--c);border:1px solid #8a8c92}.bgs [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#box{min-height:92px;border:2px dashed var(--soft);border-radius:10px;padding:14px;font-size:15px;color:var(--soft);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;overflow:hidden}#box img{max-width:60px;max-height:60px}
+#pop input[type=color]{width:64px;height:44px;border:0;background:none;padding:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.row input[type=checkbox]{width:26px;height:26px;accent-color:#1d56b8;flex:none}
+#dk{margin:-6px 0 18px}#pop select,#dk select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--pop);padding:0 8px;max-width:190px}
+#pop .plain{width:100%}
+</style>
+<section id="ed" hidden>
+  <div id="bar">
+    <div class="lead"><button class="ib" id="back" aria-label="Defterlere dön"></button><div><b id="name"></b><span class="stat" id="stat2" role="status"></span></div></div>
+    <div class="mid"><div id="tools" role="toolbar" aria-label="Araçlar"></div><div id="opts"></div></div>
+    <div class="acts"><button class="ib" id="undo" aria-label="Geri al"></button><button class="ib" id="redo" aria-label="Yinele"></button><button class="ib" id="fot" aria-label="Fotoğraf ya da PDF ekle"></button><button class="ib" id="grid" aria-label="Tüm sayfalar"></button><button class="ib" id="newp" aria-label="Yeni sayfa ekle"></button><button class="ib" id="menu" aria-label="Sayfa ayarları" aria-expanded="false"></button></div>
+  </div>
+  <div id="stage"><canvas id="base"></canvas><canvas id="live"></canvas><button id="more">+ Yeni sayfa</button><div id="zoom"><button class="ib" data-z="-" aria-label="Uzaklaştır">−</button><button class="tx" data-z="0" aria-label="Sayfaya sığdır">%100</button><button class="ib" data-z="+" aria-label="Yakınlaştır">+</button></div><div id="selbar" hidden></div><div id="pop" hidden></div></div>
+</section>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--pop)}
+dialog::backdrop{background:#0008}
+#dlg{border-radius:16px;padding:22px;width:min(400px,calc(100vw - 32px))}
+#dlg h2{margin:0 0 14px;font-size:20px;font-weight:600}
+#dlg input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:17px;margin:4px 0 14px}
+#yed{border-radius:16px;padding:22px;width:min(420px,calc(100vw - 32px))}#yed h2{margin:0 0 8px;font-size:20px;font-weight:600}#yed p{margin:0 0 16px;font-size:15px;color:var(--soft)}#yed div{display:grid;gap:10px}
+#cols{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.foot .danger{margin-right:auto}
+#all{width:100vw;height:100%;max-width:none;max-height:none;margin:0;background:var(--desk);overflow-y:auto}
+#all header{position:sticky;top:0;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;z-index:1}
+#all h2{margin:0;flex:1;font-size:20px;font-weight:600}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:20px 18px;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 30px);max-width:1240px;margin:auto}
+#thumbs button{display:grid;gap:6px;font-size:14px;text-align:center}
+#thumbs canvas{width:100%;aspect-ratio:1000/1414;background:#fff;border-radius:3px;box-shadow:0 1px 4px #0004}
+#thumbs [aria-current=true] canvas{outline:4px solid #1d56b8;outline-offset:3px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:#1b1d22;color:#fff;border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:10px;min-height:48px;max-width:calc(100vw - 24px);font-size:15px;z-index:9;box-shadow:0 6px 24px #0005}
+#toast button{color:#ffd9da;font-weight:600;min-height:44px;padding:0 12px;flex:none}
+#toast span{padding-right:10px}
+</style>
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><label for="dn" id="dl">Defterin adı</label><input id="dn" maxlength="60" autocomplete="off"><div id="cols" role="group" aria-label="Renk"></div><label class="row" id="dk">Dosya<select id="dks"></select></label><div class="foot"><button type="button" class="plain danger" id="dd">Sil</button><button type="button" class="plain" id="dc">Vazgeç</button><button class="solid" id="ds">Kaydet</button></div></form></dialog>
+<dialog id="all"><header><h2>Sayfalar</h2><button class="solid" id="allx">Kapat</button></header><div id="thumbs"></div></dialog>
+<dialog id="yed"><h2>Yedek</h2><p id="yt"></p><div><button class="solid" id="ya">Tüm dosyaları yedekle</button><button class="plain" id="yy">Yedekten geri yükle</button><button class="plain" id="yx">Kapat</button></div><input type="file" id="yf" accept=".json,application/json" hidden></dialog>
+<input type="file" id="pf" accept="application/pdf,.pdf" hidden>
+<input type="file" id="ff" accept="image/*" multiple hidden>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), W=1000, H=1414, GAP=28, STEP=H+GAP;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=(n=10)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const svg=(d,x='')=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x}>${d}</svg>`;
+const IC={
+ pen:'<path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z"/><path d="M14.5 6.2l3.3 3.3"/>',
+ hi:'<path d="M9 14l-1 3 1.5 1.5L12.5 17"/><path d="M9 14l7.5-9.5L21 9l-8.500 8z"/><path d="M3.500 21h9" stroke-width="3"/>',
+ era:'<path d="M8.500 19.500L3.800 14.800a1.600 1.600 0 0 1 0-2.300l8-8a1.600 1.600 0 0 1 2.300 0l5.400 5.400a1.600 1.600 0 0 1 0 2.300l-7.300 7.300z"/><path d="M8 8.500l7.300 7.300M8.500 19.500H20"/>',
+ line:'<path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.300" fill="currentColor"/><circle cx="20" cy="4" r="1.300" fill="currentColor"/>',
+ tab:'<rect x="3.500" y="4.500" width="17" height="15" rx="1.500"/><path d="M3.500 9.500h17M3.500 14.500h17M9.200 4.500v15M14.800 4.500v15"/>',
+ sel:'<path d="M12 4c5 0 8.500 2.500 8.500 6S17 16 12 16s-8.500-2.500-8.500-6S7 4 12 4z" stroke-dasharray="3 3"/><path d="M8 16c-1.500 1.500-1 4 1.500 4.500"/>',
+ undo:'<path d="M8.500 5L4 9.500 8.500 14"/><path d="M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/>',
+ redo:'<path d="M15.500 5L20 9.500 15.500 14"/><path d="M20 9.500H10a5.500 5.500 0 0 0 0 11h3"/>',
+ grid:'<rect x="4" y="3.500" width="6.500" height="7.500" rx="1"/><rect x="13.500" y="3.500" width="6.500" height="7.500" rx="1"/><rect x="4" y="13.500" width="6.500" height="7.500" rx="1"/><rect x="13.500" y="13.500" width="6.500" height="7.500" rx="1"/>',
+ plus:'<path d="M14 3.500H6.500a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M12 9.500v7M8.500 13h7"/>',
+ dots:'<circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/>',
+ foto:'<rect x="3.500" y="4.500" width="17" height="15" rx="2"/><circle cx="8.700" cy="9.600" r="1.600"/><path d="M4 17l4.800-4.300 3.200 2.900 3.700-3.900 4.300 4.300"/>',
+ back:'<path d="M15 4.500L7.500 12l7.500 7.500"/>'};
+
+/* ---------- Kayıt: önce cihaz (IndexedDB), sonra hesap (db) ---------- */
+const recs=new Map();
+const APP=document.documentElement.dataset.app!=null; // ana ekran sürümü: hesap yok, her şey cihazda
+let idb=null, db=null, link='wait', full=false, ready=false, busy=false, timer=0, back=0, metaSeen=false;
+const openIdb=()=>new Promise(r=>{try{const q=indexedDB.open('ders-defteri',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'path'}).createIndex('dirty','dirty');
+  q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}});
+const idbDo=(mode,fn)=>new Promise(r=>{if(!idb)return r(null);try{const t=idb.transaction('docs',mode),q=fn(t.objectStore('docs'));
+  t.oncomplete=()=>r(q?q.result:null);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}});
+const span=p=>IDBKeyRange.bound(p,p+'\uffff');
+const keep=rec=>{const o={path:rec.path,data:rec.data,base:rec.base};if(rec.dirty)o.dirty=1;if(rec.del)o.del=1;return idbDo('readwrite',s=>s.put(o))};
+const forget=p=>{recs.delete(p);return idbDo('readwrite',s=>s.delete(p))};
+function put(path,data){const o=recs.get(path);
+  const rec={path,data:{...data,r:uid(8),u:Date.now()},base:o?o.base:null,dirty:APP?0:1,ok:o?o.ok:true,pt:0};
+  recs.set(path,rec);keep(rec);queue();return rec}
+function del(path){if(APP){forget(path);return}const o=recs.get(path),rec={path,data:null,del:1,dirty:1,base:o?o.base:null,ok:true,pt:0};recs.set(path,rec);keep(rec);queue()}
+const limit=(p,ms=45000)=>new Promise((a,b)=>{const t=setTimeout(()=>b({code:'unavailable'}),ms);p.then(v=>{clearTimeout(t);a(v)},e=>{clearTimeout(t);b(e)})});
+const dirtyRecs=()=>[...recs.values()].filter(x=>x.dirty&&!x.bad);
+function queue(ms=2200){status();if(timer||!db)return;timer=setTimeout(()=>{timer=0;pump()},ms)}
+async function pump(){
+  if(!db||busy)return;busy=true;status();
+  try{for(const rec of dirtyRecs()){
+    if(recs.get(rec.path)!==rec||!db)continue;
+    const ref=db.doc(rec.path);
+    if(!rec.ok){const s=await limit(ref.get());if(recs.get(rec.path)!==rec)continue;
+      if(s.exists){const R=s.data();if(R.r!==rec.base&&R.r!==rec.data?.r)merge(rec,R)}rec.ok=true}
+    try{if(rec.del)await limit(ref.delete());else await limit(ref.set(rec.data))}
+    catch(e){if(e?.code==='invalid_argument'){rec.bad=1;continue}throw e}
+    const cur=recs.get(rec.path);if(!cur)continue;
+    if(cur===rec){if(rec.del){await forget(rec.path);continue}rec.dirty=0;rec.base=rec.data.r;rec.pt=Date.now();keep(rec)}
+    else{cur.base=rec.del?null:rec.data.r;keep(cur)}
+  }back=0;full=false}
+  catch(e){const c=e?.code;
+    if(c==='quota_exceeded'){full=true;back=60000}
+    else if(['revoked','not_granted','capability_disabled','capability_removed'].includes(c)){db=null;link='off'}
+    else back=Math.min(60000,back*2||3000)}
+  busy=false;status();if(db&&dirtyRecs().length)queue(back||2200)}
+function merge(rec,R){ // iki cihazda aynı parça değişmişse hiçbir çizimi atma
+  rec.base=R.r;if(rec.del||!rec.data?.items||!R.items)return;
+  const have=new Set(rec.data.items.map(x=>x.i));
+  rec.data={...rec.data,items:[...rec.data.items,...R.items.filter(x=>!have.has(x.i))]};keep(rec);
+  const [,pid,,ck]=rec.path.split('/'),P=pages.get(pid);if(P)absorb(P,ck,rec.data.items)}
+function status(){const n=dirtyRecs().length,bad=[...recs.values()].some(x=>x.bad);
+  const t=APP?(idb?'Bu cihazda kayıtlı':'Kaydedilemiyor: cihaz deposu kapalı'):full?'Hesap alanı doldu, notlar bu cihazda':link==='off'||bad?'Yalnızca bu cihazda kayıtlı':link==='wait'?'Bağlanıyor…':n?(back?'Cihazda kayıtlı, bağlantı bekleniyor':'Kaydediliyor…'):'Kaydedildi';
+  for(const i of['stat1','stat2'])if($(i).textContent!==t)$(i).textContent=t}
+
+const live=(pre)=>[...recs.values()].filter(r=>r.path.startsWith(pre)&&!r.del&&r.data&&!r.data.del).map(r=>({id:r.path.slice(pre.length),...r.data})).sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));
+const folders=()=>live('klasor/'), folder=f=>{const d=f&&recs.get('klasor/'+f)?.data;return d&&!d.del?d:null}, homeOf=c=>folder(c?.kl)?c.kl:null;
+const courses=()=>live('dersler/'), inFolder=f=>courses().filter(c=>homeOf(c)===f), pagesOf=c=>live('sayfalar/').filter(p=>p.ders===c);
+const meta=p=>recs.get('sayfalar/'+p)?.data, course=c=>recs.get('dersler/'+c)?.data;
+const bare=({r,u,id,...d})=>d;
+const patch=(path,d)=>put(path,{...bare(recs.get(path).data),...d});
+
+function takeMeta(pre,snap){let ch=false;const seen=new Set();
+  for(const d of snap.docs){const path=pre+d.id,R=d.data(),rec=recs.get(path);seen.add(path);
+    if(rec&&(rec.dirty||R.r===rec.data.r||R.u<rec.data.u))continue;
+    const n={path,data:{...R},base:R.r,dirty:0,ok:true,pt:0};recs.set(path,n);keep(n);ch=true}
+  if(!snap.metadata.fromCache)for(const r of[...recs.values()])
+    if(r.path.startsWith(pre)&&!r.dirty&&!seen.has(r.path)&&Date.now()-r.pt>60000){forget(r.path);ch=true}
+  return ch}
+async function connect(){
+  if(APP){link='off';metaSeen=ready=true;home();status();purge();sweep();return}
+  const late=setTimeout(()=>{if(link==='wait'&&!metaSeen){ready=true;home()}},10000);
+  try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(late);link='off';ready=true;home();status();return}
+  window.claude.use('assets').then(x=>{assets=x;sendPhotos()},()=>{});
+  const got=new Set();
+  for(const pre of['klasor/','dersler/','sayfalar/'])db.collection(pre.slice(0,-1)).onSnapshot(s=>{
+    const ch=takeMeta(pre,s);
+    if(!s.metadata.fromCache){got.add(pre);if(got.size===3&&!metaSeen){metaSeen=ready=true;clearTimeout(late);link='on';home();purge();queue(300);status()}}
+    if(ch){home();relist()}
+  },()=>{link='off';ready=true;home();status()});
+  for(const P of pages.values())if(P.want)pull(P)}
+async function purge(){ // bir günden eski silinenleri temizle
+  const old=Date.now()-864e5,gone=new Set();for(const r of[...recs.values()])if(r.path.startsWith('klasor/')&&r.data?.del&&r.data.del<old)del(r.path);
+  for(const r of[...recs.values()])if(r.path.startsWith('dersler/')&&r.data?.del&&r.data.del<old){gone.add(r.path.slice(8));del(r.path)}
+  for(const r of[...recs.values()])if(r.path.startsWith('sayfalar/')&&r.data&&((r.data.del&&r.data.del<old)||gone.has(r.data.ders))){
+    const pid=r.path.slice(9);
+    if(APP){for(const k of await idbDo('readonly',s=>s.getAllKeys(span('murekkep/'+pid+'/')))||[])forget(k);forget(r.path);continue}
+    try{const s=await limit(db.collection('murekkep/'+pid+'/p').get());for(const d of s.docs)del('murekkep/'+pid+'/p/'+d.id);del(r.path)}catch(e){return}}}
+
+/* ---------- Mürekkep ---------- */
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AI=Object.fromEntries([...A].map((c,i)=>[c,i]));
+function enc(pts,k=10){let s='',a=0,b=0,c=0;const w=n=>{let v=n<0?(-n<<1)|1:n<<1;do{let d=v&31;v>>>=5;if(v)d|=32;s+=A[d]}while(v)};
+  for(const p of pts){const x=Math.round(p[0]*k),y=Math.round(p[1]*k),q=Math.round(p[2]);w(x-a);w(y-b);w(q-c);a=x;b=y;c=q}return s}
+function dec(s,m=10){const out=[];let i=0,a=0,b=0,c=0;const r=()=>{let v=0,k=0,d;do{d=AI[s[i++]];v|=(d&31)<<k;k+=5}while(d&32);return v&1?-(v>>1):v>>1};
+  while(i<s.length){a+=r();b+=r();c+=r();out.push([a/m,b/m,c])}return out}
+const cache=new WeakMap();
+function geo(it){let g=cache.get(it);if(g)return g;g={};
+  if(it.d!=null)g.pts=dec(it.d,it.k);else if(it.t==='l')g.pts=[[it.a[0],it.a[1],7],[it.a[2],it.a[3],7]];
+  if(it.t==='i')g.box=[it.x,it.y,it.x+it.gw,it.y+it.gh];
+  else if(it.t==='t'){const w=it.cw.reduce((a,b)=>a+b,0),h=it.rh.reduce((a,b)=>a+b,0);g.box=[it.x,it.y,it.x+w,it.y+h]}
+  else{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of g.pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}const m=it.w*.7;g.box=[a-m,b-m,c+m,d+m]}
+  cache.set(it,g);return g}
+function curve(pts,w,flat){
+  const wd=p=>flat?w:Math.max(.25,Math.round((w*(.65+.7*p/15))/(w/8))*(w/8)),n=pts.length,out=[];
+  if(n===1){const q=new Path2D;q.moveTo(pts[0][0],pts[0][1]);q.lineTo(pts[0][0]+.02,pts[0][1]);return[[wd(pts[0][2]),q]]}
+  const T=[];for(let i=0;i<n;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];T[i]=null;if(!a||!c)continue;
+    const x1=b[0]-a[0],y1=b[1]-a[1],x2=c[0]-b[0],y2=c[1]-b[1],l1=Math.hypot(x1,y1)||1,l2=Math.hypot(x2,y2)||1;
+    if((x1*x2+y1*y2)/(l1*l2)<.1)continue;const x=x1/l1+x2/l2,y=y1/l1+y2/l2,l=Math.hypot(x,y)||1;T[i]=[x/l,y/l]}
+  let q=null,cur=-1;
+  for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],lw=wd((a[2]+b[2])/2);
+    if(lw!==cur){q=new Path2D;q.moveTo(a[0],a[1]);out.push([lw,q]);cur=lw}
+    const L=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,u=[(b[0]-a[0])/L,(b[1]-a[1])/L],s=T[i]||u,e=T[i+1]||u;
+    q.bezierCurveTo(a[0]+s[0]*L/3,a[1]+s[1]*L/3,b[0]-e[0]*L/3,b[1]-e[1]*L/3,b[0],b[1])}
+  return out}
+function thin(pts,tol){ // Douglas-Peucker: şekli bozmadan nokta azalt
+  if(pts.length<3)return pts;const keepI=new Uint8Array(pts.length),st=[[0,pts.length-1]];keepI[0]=keepI[pts.length-1]=1;
+  while(st.length){const[a,b]=st.pop();let m=0,k=-1;const p=pts[a],q=pts[b],dx=q[0]-p[0],dy=q[1]-p[1],L=dx*dx+dy*dy;
+    for(let i=a+1;i<b;i++){const r=pts[i],t=L?clamp(((r[0]-p[0])*dx+(r[1]-p[1])*dy)/L,0,1):0;
+      const d=Math.max(Math.hypot(r[0]-p[0]-t*dx,r[1]-p[1]-t*dy),Math.abs(r[2]-p[2]-t*(q[2]-p[2]))*.12);if(d>m){m=d;k=i}}
+    if(m>tol){keepI[k]=1;st.push([a,k],[k,b])}}
+  return pts.filter((_,i)=>keepI[i])}
+const BG={beyaz:['#ffffff','Beyaz'],krem:['#fbf3dc','Krem'],gri:['#e7e8ea','Açık gri'],siyah:['#0c0d0f','Siyah'],lacivert:['#13203f','Lacivert'],tahta:['#16372b','Kara tahta']};
+const DARK=new Set(['siyah','lacivert','tahta']), bgOf=id=>BG[meta(id)?.zemin]?meta(id).zemin:'beyaz';
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),hex=a=>'#'+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
+const lum=c=>{const[r,g2,b]=rgb(c).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g2+.0722*b};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const tone=new Map();
+function shade(c,bg){ // zemin değişince yazı kaybolmasın: siyah/beyaz yer değiştirir, koyu renkler açılır
+  if(!/^#[0-9a-f]{6}$/i.test(c))return'#1b1d22';const k=c+bg;let v=tone.get(k);if(v)return v;v=c;const p=BG[bg][0],[r,g2,b]=rgb(c),flat=Math.max(r,g2,b)-Math.min(r,g2,b)<24;
+  if(DARK.has(bg)){if(flat){if(con(c,p)<3)v='#f6f6f2'}else for(let i=0;i<20&&con(v,p)<4.5;i++)v=hex(rgb(v).map(q=>q+(255-q)*.09))}
+  else if(flat&&con(c,p)<1.35)v='#1b1d22';
+  tone.set(k,v);return v}
+const marker=(c,bg)=>DARK.has(bg)?hex(rgb(c).map(v=>v*.42)):c;
+function drawItem(g,it,bg='beyaz'){if(it.t==='i'){const m=photo(it.r);if(m)g.drawImage(m,it.x,it.y,it.gw,it.gh);else{g.fillStyle='#8886';g.fillRect(it.x,it.y,it.gw,it.gh)}return}
+  g.strokeStyle=it.t==='h'?marker(it.c,bg):shade(it.c,bg);g.lineCap=g.lineJoin='round';
+  if(it.t==='l'){g.lineWidth=it.w;const w=it.w;g.setLineDash(it.k==='dash'?[w*3.500+5,w*2.500+5]:it.k==='dot'?[.01,w*2+3]:[]);
+    g.beginPath();g.moveTo(it.a[0],it.a[1]);g.lineTo(it.a[2],it.a[3]);g.stroke();g.setLineDash([]);return}
+  if(it.t==='t'){g.lineWidth=it.w;const b=geo(it).box;g.beginPath();let x=it.x,y=it.y;
+    g.moveTo(x,b[1]);g.lineTo(x,b[3]);for(const c of it.cw){x+=c;g.moveTo(x,b[1]);g.lineTo(x,b[3])}
+    g.moveTo(b[0],y);g.lineTo(b[2],y);for(const r of it.rh){y+=r;g.moveTo(b[0],y);g.lineTo(b[2],y)}g.stroke();return}
+  const q=geo(it),hi=it.t==='h';q.paths??=curve(q.pts,it.w,hi);if(hi)g.globalCompositeOperation=DARK.has(bg)?'lighten':'multiply';
+  for(const[w,p]of q.paths){g.lineWidth=w;g.stroke(p)}g.globalCompositeOperation='source-over'}
+function paper(g,k,b,dk){
+  if(k==='duz')return;g.lineWidth=1;g.strokeStyle=dk?'#ffffff2e':'#a9c3e2c8';g.beginPath();
+  if(k==='cizgili'){for(let y=132;y<H-20;y+=38)if(y>=b[1]-1&&y<=b[3]+1){g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
+    g.strokeStyle=dk?'#ff7b8066':'#f0a6a8';g.beginPath();g.moveTo(96,0);g.lineTo(96,H);g.stroke()}
+  else{const s=25;if(k==='kareli'){for(let x=s;x<W;x+=s){g.moveTo(x,b[1]);g.lineTo(x,b[3])}for(let y=s;y<H;y+=s)if(y>=b[1]&&y<=b[3]){g.moveTo(b[0],y);g.lineTo(b[2],y)}g.strokeStyle=dk?'#ffffff20':'#a9c3e288';g.stroke()}
+    else{g.fillStyle=dk?'#ffffff66':'#8fa9ca';for(let y=s;y<H;y+=s)if(y>=b[1]-2&&y<=b[3]+2)for(let x=s;x<W;x+=s)if(x>=b[0]-2&&x<=b[2]+2)g.fillRect(x-1.200,y-1.200,2.400,2.400)}}}
+const hit=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1], ALL=[0,0,W,H];
+function paint(g,P,box=ALL){const bg=bgOf(P.id);g.fillStyle=BG[bg][0];g.fillRect(box[0],box[1],box[2]-box[0],box[3]-box[1]);paper(g,meta(P.id)?.kagit||'cizgili',box,DARK.has(bg));const mp=meta(P.id);if(mp?.pdf)drawPdf(g,P,mp);
+  for(const it of P.items)if(!P.hide?.has(it.i)&&hit(geo(it).box,box))drawItem(g,it,bg)}
+
+/* ---------- Sayfa içeriği: küçük parçalar halinde saklanır ---------- */
+const pages=new Map();
+const page=id=>{let P=pages.get(id);if(!P)pages.set(id,P={id,items:[],where:new Map,size:new Map,dirty:new Set,stale:true,want:false});return P};
+const ink=(P,ck)=>'murekkep/'+P.id+'/p/'+ck;
+function absorb(P,ck,items){const ids=new Set(items.map(x=>x.i));
+  P.items=P.items.filter(x=>P.where.get(x.i)!==ck&&!ids.has(x.i)).concat(items).sort((a,b)=>a.z-b.z);
+  let n=0;for(const x of items){P.where.set(x.i,ck);n+=60+(x.d?.length||60)}P.size.set(ck,n);P.stale=true;if(P.id&&list.includes(P.id))need();thumb(P)}
+function addIt(P,it){let ck=P.where.get(it.i);
+  if(!ck){for(const[k,n]of P.size)if(n<40000)ck=k;ck??=uid(6);P.where.set(it.i,ck)}
+  P.size.set(ck,(P.size.get(ck)||0)+60+(it.d?.length||60));
+  const l=P.items.at(-1);P.items.push(it);if(l&&l.z>it.z)P.items.sort((a,b)=>a.z-b.z);touch(P,ck)}
+function remIt(P,it){const k=P.items.findIndex(x=>x.i===it.i);if(k<0)return;P.items.splice(k,1);const ck=P.where.get(it.i);P.size.set(ck,Math.max(0,(P.size.get(ck)||0)-60-(it.d?.length||60)));touch(P,ck)}
+let ft=0;function touch(P,ck){P.dirty.add(ck);if(!ft)ft=setTimeout(flushAll,400)}
+function flush(P){for(const ck of P.dirty){const items=P.items.filter(x=>P.where.get(x.i)===ck),p=ink(P,ck);if(items.length)put(p,{items});else if(recs.has(p))del(p)}P.dirty.clear()}
+function flushAll(){clearTimeout(ft);ft=0;for(const P of pages.values())if(P.dirty.size)flush(P)}
+const nextZ=P=>(P.items.at(-1)?.z||0)+1;
+function load(P){return P.load??=(async()=>{P.want=true;
+  const loc=idb?await idbDo('readonly',s=>s.getAll(span('murekkep/'+P.id+'/p/')))||[]:[];
+  for(const r of loc){if(!recs.has(r.path))recs.set(r.path,{...r,ok:false,pt:0});const c=recs.get(r.path);if(!c.del&&c.data?.items)absorb(P,r.path.split('/')[3],c.data.items)}
+  P.local=loc.length>0;if(db){const q=pull(P);if(!P.local)await q}})()}
+async function pull(P){if(!db||P.pulling)return;P.pulling=true;
+  try{const s=await limit(db.collection('murekkep/'+P.id+'/p').get());if(P.dirty.size)flush(P);const seen=new Set();
+    for(const d of s.docs){const path=ink(P,d.id),R=d.data(),rec=recs.get(path);seen.add(path);
+      if(!rec||(!rec.dirty&&R.r!==rec.data.r&&R.u>=rec.data.u)){const n={path,data:{...R},base:R.r,dirty:0,ok:true,pt:0};recs.set(path,n);keep(n);absorb(P,d.id,R.items||[])}
+      else{if(rec.dirty&&!rec.del&&R.r!==rec.base&&R.r!==rec.data.r)merge(rec,R);rec.ok=true}}
+    if(!s.metadata.fromCache)for(const r of[...recs.values()])if(r.path.startsWith('murekkep/'+P.id+'/')&&!r.dirty&&!seen.has(r.path)&&Date.now()-r.pt>60000){absorb(P,r.path.split('/')[3],[]);forget(r.path)}
+  }catch(e){}P.pulling=false}
+
+/* ---------- Fotoğraflar: dosya cihazda durur, Claude sürümünde hesaba da yüklenir ---------- */
+const photos=new Map();let assets=null,sending=false;
+const waitUp=()=>ls.get('dd-yukle',[]);
+function photo(r){const m=photos.get(r);if(!m)getPhoto(r);return m?.img||null}
+const mem=new Map(); // cihaz deposu yoksa bu oturumluk
+async function blobOf(r){ // önce cihaz, yoksa hesap
+  const loc=await idbDo('readonly',s=>s.get('foto/'+r));if(loc?.buf)return{blob:new Blob([loc.buf],{type:loc.type})};if(mem.has(r))return{blob:mem.get(r)};if(APP)return{};
+  let a=recs.get('resim/'+r)?.data?.a||(await idbDo('readonly',s=>s.get('resim/'+r)))?.data?.a;
+  if(!a&&db)try{a=(await limit(db.doc('resim/'+r).get())).data()?.a}catch(e){}
+  if(!a||!/^[\w-]{8,64}$/.test(a))return{};const src='/_blob/'+a;
+  try{const q=await fetch(src);if(q.ok){const blob=await q.blob();savePhoto(r,blob);return{blob}}}catch(e){}return{src}}
+function getPhoto(r){let m=photos.get(r);if(m)return m.p;m={img:null};photos.set(r,m);
+  return m.p=(async()=>{const{blob,src}=await blobOf(r);if(!blob&&!src){setTimeout(()=>{if(!m.img)photos.delete(r)},8000);return}
+    m.img=await decode(blob?URL.createObjectURL(blob):src);seen(r)})().catch(()=>{setTimeout(()=>photos.delete(r),8000)})}
+const decode=src=>new Promise((a,b)=>{const i=new Image;i.onload=()=>a(i);i.onerror=b;i.src=src});
+function seen(r){for(const P of pages.values())if(P.items.some(x=>x.r===r)){P.stale=true;thumb(P)}need()}
+const photosOf=P=>Promise.all([...new Set(P.items.filter(x=>x.t==='i').map(x=>x.r))].map(getPhoto));
+async function savePhoto(r,blob){if(!idb){mem.set(r,blob);return}const buf=await blob.arrayBuffer();return idbDo('readwrite',s=>s.put({path:'foto/'+r,buf,type:blob.type}))}
+async function sendPhotos(){if(APP||!assets||sending)return;sending=true;
+  for(const r of waitUp()){const q=await idbDo('readonly',s=>s.get('foto/'+r));if(q?.buf)try{const a=await assets.upload(new Blob([q.buf],{type:q.type}));put('resim/'+r,{a:a.id})}catch(e){if(e?.code==='quota_or_state')toast('Hesaptaki dosya alanı doldu. Son eklediğin yalnızca bu cihazda duruyor.');break}
+    ls.set('dd-yukle',waitUp().filter(x=>x!==r))}
+  sending=false}
+async function addPhoto(blob,at,k=0){ // küçült, sakla, ekranın ortasına koy
+  let img;const u=URL.createObjectURL(blob);try{img=await decode(u)}catch(e){URL.revokeObjectURL(u);toast('Bu resim açılamadı');return}
+  const nw=img.naturalWidth||800,nh=img.naturalHeight||600,f=Math.min(1,1800/Math.max(nw,nh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(nw*f));c.height=Math.max(1,Math.round(nh*f));
+  const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!out||!cid){toast('Bu resim eklenemedi');return}
+  const r=uid(12);photos.set(r,{img:await decode(URL.createObjectURL(out)),p:Promise.resolve()});await savePhoto(r,out);if(!APP){ls.set('dd-yukle',[...waitUp(),r]);sendPhotos()}
+  if(act)finish();const i=at?.i??here(),P=page(list[i]),sc=Math.min(1,560/c.width,620/c.height),w=c.width*sc,h=c.height*sc,y0=clamp(view.y-i*STEP,0,H),y1=clamp(view.y+ch/view.s-i*STEP,0,H);
+  const x=clamp((at?at.x:clamp(view.x+cw/view.s/2,0,W))-w/2+k*30,2,W-2-w),y=clamp((at?at.y:(y0+y1)/2)-h/2+k*30,2,H-2-h),it={i:uid(8),z:nextZ(P),t:'i',r,x:rd(x),y:rd(y),gw:rd(w),gh:rd(h)};
+  commit({pid:P.id,add:[it],rem:[]});need();setTool('sel');pick(P,[it]);if(!idb&&APP)toast('Cihaz deposu kapalı, fotoğraf kaydedilemedi')}
+async function addPhotos(L,at){shut();let k=0;for(const f of L)await addPhoto(f,at,k++)}
+const pics=dt=>{const f=[...(dt?.files||[])];if(!f.length)for(const i of dt?.items||[])if(i.kind==='file'){const q=i.getAsFile();if(q)f.push(q)}return f.filter(q=>q.type.startsWith('image/'))};
+function photoMenu(){const p=$('pop');if(!p.hidden&&p.dataset.id==='foto'){shut();return}clearSel();p.dataset.id='foto';p.hidden=false;$('menu').setAttribute('aria-expanded',false);
+  p.innerHTML='<h2 style="margin:0">Fotoğraf ya da PDF ekle</h2><button class="solid" id="fp">Kopyaladığım fotoğrafı yapıştır</button><div id="box" contenteditable="true" inputmode="none" role="textbox" aria-label="Fotoğrafı buraya yapıştır" hidden></div><button class="plain" id="fs">Fotoğraf seç</button><button class="plain" id="fd">PDF seç</button><p class="stat" style="margin:0">PDF sayfaları bu sayfanın arkasına eklenir.</p>'}
+$('fot').onclick=photoMenu;
+async function fromClipboard(){
+  try{const L=[];for(const i of await navigator.clipboard.read()){const t=i.types.find(x=>x.startsWith('image/'));if(t)L.push(await i.getType(t))}
+    if(L.length)return addPhotos(L);toast('Kopyaladığın şey bir fotoğraf değil');return}
+  catch(e){const b=$('box');if(!b)return;b.hidden=false;b.textContent='';b.dataset.on='1';b.innerHTML='<span contenteditable="false">Bu kutuya uzun bas, sonra <b>Yapıştır</b>’a dokun.</span>';$('fp').hidden=true}}
+let vt=0;
+document.addEventListener('paste',e=>{clearTimeout(vt);if(!cid)return;const L=pics(e.clipboardData),inBox=e.target.closest?.('#box');
+  if(L.length){e.preventDefault();addPhotos(L);return}
+  if(inBox){setTimeout(async()=>{const b=$('box'),im=b&&[...b.querySelectorAll('img')].pop();const src=im?.src||'';if(b)b.innerHTML='<span contenteditable="false">Bu kutuya uzun bas, sonra <b>Yapıştır</b>’a dokun.</span>';
+      if(/^(blob:|data:image\/)/.test(src))try{const i=await decode(src),c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);return addPhotos([await new Promise(r=>c.toBlob(r,'image/png'))])}catch(_){}
+      toast(im?'Bu site resmi vermiyor. Fotoğraflara kaydedip oradan seç':'Kopyaladığın şey bir fotoğraf değil')},60);return}
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(clip){e.preventDefault();pasteMid()}});
+$('ff').onchange=e=>{const L=[...e.target.files];e.target.value='';if(L.length)addPhotos(L)};
+for(const n of['dragover','drop'])document.addEventListener(n,e=>{if($('ed').hidden)return;e.preventDefault();if(n==='drop'){const L=pics(e.dataTransfer),w=where(XY(e)),d=[...e.dataTransfer.files].find(isPdf);if(d)addPdf(d,{cid,after:list[w.i]||list[here()]});if(L.length)addPhotos(L,w.ok?w:null)}});
+async function sweep(){ // hiçbir sayfada kalmayan fotoğrafları haftada bir temizle (ana ekran sürümü)
+  if(!APP||!idb||Date.now()-ls.get('dd-temiz',0)<6048e5)return;const keys=await idbDo('readonly',s=>s.getAllKeys(span('foto/')))||[];if(!keys.length)return;
+  const used=new Set((clip?.items||[]).map(x=>x.r));for(const d of await idbDo('readonly',s=>s.getAll(span('murekkep/')))||[])for(const x of d.data?.items||[])if(x.r)used.add(x.r);
+  for(const r of recs.values())if(r.data?.pdf)used.add(r.data.pdf);
+  for(const P of pages.values())for(const x of P.items)if(x.r)used.add(x.r);for(const o of[...undoS,...redoS])for(const x of[...o.add,...o.rem])if(x.r)used.add(x.r);
+  for(const k of keys)if(!used.has(k.slice(5)))idbDo('readwrite',s=>s.delete(k));ls.set('dd-temiz',Date.now())}
+
+/* ---------- PDF sayfaları: dosyanın aslı saklanır, görünen kısım gereken netlikte çizilir ---------- */
+const BASE=1600,pics2=new Map(),docsP=new Map();let libP=null,small=false,jobs=[],running=false;
+const pdfLib=()=>libP??=import(new URL('pdf.min.js',document.baseURI).href).then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.js',document.baseURI).href;return m}).catch(e=>{libP=null;throw e});
+const readPdf=async buf=>{const L=await pdfLib();return L.getDocument({data:buf,isEvalSupported:false,useSystemFonts:false,standardFontDataUrl:new URL('pdf-yazi/',document.baseURI).href}).promise};
+function pdfDoc(id){let d=docsP.get(id);if(d){docsP.delete(id);docsP.set(id,d);return d}
+  d=(async()=>{const{blob}=await blobOf(id);if(!blob)throw Error('yok');return readPdf(await blob.arrayBuffer())})();docsP.set(id,d);d.catch(()=>setTimeout(()=>docsP.delete(id),8000));
+  if(docsP.size>3){const[k,o]=docsP.entries().next().value;docsP.delete(k);o.then(x=>x.destroy()).catch(()=>{})}return d}
+const slot=r=>r*W<=H?[0,0,W,W*r]:[(W-H/r)/2,0,H/r,H];
+async function renderPdf(m,w,box,k){const pg=await(await pdfDoc(m.pdf)).getPage(m.pn),v0=pg.getViewport({scale:1}),c=document.createElement('canvas');let vp;
+  if(box){const S=slot(m.pr);c.width=Math.max(1,Math.round((box[2]-box[0])*k));c.height=Math.max(1,Math.round((box[3]-box[1])*k));vp=pg.getViewport({scale:S[2]*k/v0.width,offsetX:(S[0]-box[0])*k,offsetY:(S[1]-box[1])*k})}
+  else{vp=pg.getViewport({scale:w/v0.width});c.width=Math.round(vp.width);c.height=Math.round(vp.height)}
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c}
+function pdfPic(id,m,s2){const key=(s2?'k':'b')+m.pdf+':'+m.pn;let q=pics2.get(key);if(q){pics2.delete(key);pics2.set(key,q);return q}
+  q={c:null,id,s2};pics2.set(key,q);q.p=new Promise(r=>q.done=r);jobs.push({key,q,m});runJobs();
+  const same=[...pics2].filter(([,x])=>x.s2===s2&&x.c),max=s2?160:6;for(const[k2,x]of same.slice(0,Math.max(0,same.length-max))){x.c.width=x.c.height=0;pics2.delete(k2)}return q}
+async function runJobs(){if(running)return;running=true;
+  while(jobs.length){let i=jobs.findIndex(j=>!j.q.s2&&j.q.id===list[here()]);if(i<0)i=jobs.length-1;const[j]=jobs.splice(i,1);
+    try{j.q.c=await renderPdf(j.m,j.q.s2?320:BASE);const P=pages.get(j.q.id);if(P){if(j.q.s2)thumb(P);else{P.stale=true;need()}}}
+    catch(e){setTimeout(()=>{if(pics2.get(j.key)===j.q)pics2.delete(j.key);need()},6000)}j.q.done()}
+  running=false}
+function drawPdf(g,P,m){const S=slot(m.pr),q=pdfPic(P.id,m,small);g.fillStyle='#fff';g.fillRect(...S);
+  if(q.c?.width)g.drawImage(q.c,...S);else{g.fillStyle='#8a8c92';g.font='26px Lexend,sans-serif';g.textAlign='center';g.fillText('PDF yükleniyor…',W/2,S[1]+S[3]/2)}
+  if(!small&&P.hi?.c?.width)g.drawImage(P.hi.c,P.hi.box[0],P.hi.box[1],P.hi.box[2]-P.hi.box[0],P.hi.box[3]-P.hi.box[1])}
+let hiN=0;
+async function sharpen(a,b){const k=dpr*view.s,n=++hiN;for(const P of pages.values())if(P.hi&&(k<=BASE/W*1.12||!list.slice(a,b+1).includes(P.id))){P.hi.c.width=0;P.hi=null}
+  if(k<=BASE/W*1.12)return;
+  for(let i=a;i<=b;i++){const P=page(list[i]),m=meta(list[i]);if(!m?.pdf)continue;const S=slot(m.pr),x=[Math.max(S[0],view.x),Math.max(S[1],view.y-i*STEP),Math.min(S[0]+S[2],view.x+cw/view.s),Math.min(S[1]+S[3],view.y-i*STEP+ch/view.s)];
+    if(x[2]-x[0]<2||x[3]-x[1]<2)continue;const key=[k,...x].map(v=>v.toFixed(2)).join();if(P.hi?.key===key)continue;
+    try{const c=await renderPdf(m,0,x,k);if(n!==hiN){c.width=0;return}if(P.hi)P.hi.c.width=0;P.hi={c,box:x,key};while(act&&n===hiN)await new Promise(r=>setTimeout(r,120));need()}catch(e){}}}
+const pdfReady=P=>{const m=meta(P.id);return m?.pdf?pdfPic(P.id,m,false).p:null};
+async function addPdf(file,where2){ // where2: defter içindeyken araya ekle, yoksa yeni defter
+  shut();if(!APP&&file.size>31e6){toast('Bu PDF çok büyük (en fazla 30 MB)');return}
+  toast('PDF hazırlanıyor…',null,null,6e4);let doc,R3=[];
+  try{const buf=await file.arrayBuffer();doc=await readPdf(buf);const N2=Math.min(doc.numPages,500);for(let i=1;i<=N2;i++){const v=(await doc.getPage(i)).getViewport({scale:1});R3.push(Math.round(v.height/v.width*1e4)/1e4)}}
+  catch(e){toast(e?.name==='PasswordException'?'Bu PDF şifreli, açılamıyor':e?.name==='InvalidPDFException'?'Bu dosya açılabilir bir PDF değil':'PDF açılamadı, tekrar dene');return}
+  const id=uid(12);await savePhoto(id,new Blob([await file.arrayBuffer()],{type:'application/pdf'}));
+  if(idb&&!(await idbDo('readonly',s=>s.getKey('foto/'+id)))){toast('Cihazda yer kalmadı, PDF eklenemedi');doc.destroy();return}
+  docsP.set(id,Promise.resolve(doc));if(!APP)ls.set('dd-yukle',[...waitUp(),id]);
+  let c=where2?.cid,o0=0,o1=R3.length+1;const src=where2&&meta(where2.after);
+  if(!c||!course(c)){c=uid();const ad=file.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').trim().slice(0,60)||'PDF';put('dersler/'+c,{ad,renk:COV[inFolder(fid).length%COV.length][0],kl:fid||null,o:(courses().at(-1)?.o||0)+1})}
+  else{const L=pagesOf(c),i=L.findIndex(p=>p.id===where2.after);o0=L[i]?.o??0;o1=L[i+1]?.o??o0+R3.length+1}
+  let first=null;R3.forEach((pr,i)=>{const q=uid();first??=q;put('sayfalar/'+q,{ders:c,o:o0+(o1-o0)*(i+1)/(R3.length+1),kagit:src?.kagit||T.kagit,zemin:src?.zemin||'beyaz',ol:Date.now(),pdf:id,pn:i+1,pr});const P=page(q);P.load=Promise.resolve();P.want=true});
+  if(!APP)sendPhotos();
+  if(cid===c){list=pagesOf(c).map(p=>p.id);clearSel();goTo(list.indexOf(first),true)}else if(!cid)open(c,first);
+  toast(`${R3.length} sayfa eklendi`+(doc.numPages>500?' (ilk 500 sayfa alındı)':''))}
+$('pf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addPdf(f,cid?{cid,after:list[here()]}:null)};
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
+
+/* ---------- Geri al ---------- */
+let undoS=[],redoS=[];
+function apply(op,inv){const P=page(op.pid);for(const x of inv?op.add:op.rem)remIt(P,x);for(const x of inv?op.rem:op.add)addIt(P,x);P.stale=true}
+function commit(op,done){if(!op.add.length&&!op.rem.length)return;if(!done)apply(op);undoS.push(op);if(undoS.length>200)undoS.shift();redoS=[];hist()}
+const hist=()=>{$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length};
+function step(from,to,inv){const op=from.pop();if(!op)return;to.push(op);clearSel();apply(op,inv);hist();const i=list.indexOf(op.pid);
+  if(i>=0&&(i*STEP+H<view.y||i*STEP>view.y+ch/view.s))goTo(i);need()}
+
+/* ---------- Araçlar ---------- */
+const INK=[['#1b1d22','Siyah'],['#1f45c4','Mavi'],['#d3222a','Kırmızı'],['#0f8a4c','Yeşil'],['#e0700f','Turuncu'],['#7a35b8','Mor']];
+const HI=[['#fff07a','Sarı'],['#b9f3b0','Yeşil'],['#ffc4dc','Pembe'],['#b5e3ff','Mavi']];
+const COV=[['#c8232c','Kırmızı'],['#1d56b8','Mavi'],['#0f7a4b','Yeşil'],['#e8750a','Turuncu'],['#6b3fa0','Mor'],['#0a8a9a','Turkuaz']];
+const PAL=['#1b1d22','#5d6068','#a9abb2','#ffffff','#8b1a1a','#d3222a','#ff5a5f','#ff9aa2','#8a4b12','#e0700f','#f5a623','#f7d038','#0b5d3b','#0f8a4c','#4cc27a','#a5d86a','#0d2b7a','#1f45c4','#3d8bfd','#7cc6ff','#4a1d7a','#7a35b8','#b07af0','#e05fb0'];
+const WD={pen:[.8,1.4,2.2,3.3,5.2],hi:[16,26,40],line:[2,3.300,5.500],era:[9,20,42]},SZ=['İnce','Orta','Kalın'],SZ5=['Kıl uç','Çok ince','İnce','Orta','Kalın'];
+const TOOLS=[['pen','Kalem'],['hi','Fosforlu kalem'],['era','Silgi'],['line','Çizgi'],['tab','Tablo'],['sel','Seç ve taşı']];
+const T={tool:'pen',renk:INK.map(x=>x[0]),zemin:'beyaz',v:2,pen:{c:INK[0][0],w:3},hi:{c:HI[0][0],w:1},line:{c:INK[0][0],w:1,k:'solid'},tab:{c:INK[0][0],r:4,s:3},era:{w:1,m:'all'},finger:false,karala:true,kagit:'cizgili'};
+{const o=ls.get('dd-arac',{});if(o.pen&&o.v!==2){o.pen.w+=2;o.v=2}for(const k in T)if(o[k]!=null)T[k]=Array.isArray(T[k])?o[k]:typeof T[k]==='object'?{...T[k],...o[k]}:o[k];if(T.tool==='sel'||T.tool==='tab')T.tool='pen'}
+let prev='pen';
+function setTool(t){if(t!==T.tool&&T.tool!=='tab'&&T.tool!=='sel')prev=T.tool;T.tool=t;if(t!=='sel')clearSel();tools()}
+const dash={solid:'<path d="M2 12h28"/>',dash:'<path d="M2 12h7M12.500 12h7M23 12h7"/>',dot:'<path d="M3 12h.01M9.500 12h.01M16 12h.01M22.500 12h.01M29 12h.01" stroke-width="4"/>'};
+let barBg='beyaz';
+function tools(){ls.set('dd-arac',T);const t=T.tool,o=T[t],bg=barBg=cid&&list.length?bgOf(list[here()]):'beyaz',pr=b=>`aria-pressed="${!!b}"`;
+  $('tools').innerHTML=TOOLS.map(([k,n])=>`<button class="ib" data-tool="${k}" aria-label="${n}" title="${n}" ${pr(k===t)}>${svg(IC[k])}</button>`).join('');
+  const col=L=>L.map(([c,n])=>`<button class="sw" data-c="${c}" aria-label="${n}" ${pr(o.c===c)} style="--c:${t==='hi'?c:shade(c,bg)}"><i></i></button>`).join('');
+  const cols=()=>col(T.renk.map((c,i)=>[c,i?'Renk '+(i+1):DARK.has(bg)?'Beyaz':'Siyah']))+`<button class="ib" data-pal="1" aria-label="Tüm renkler" title="Tüm renkler"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="#d3222a"/><circle cx="17" cy="9" r="5.5" fill="#f5a623"/><circle cx="9" cy="17" r="5.5" fill="#3d8bfd"/><circle cx="17" cy="17" r="5.5" fill="#4cc27a"/></svg></button>`;
+  const wid=r=>WD[t].map((w,i)=>`<button class="wd ${r?'r':''}" data-w="${i}" aria-label="${(t==='pen'?SZ5:SZ)[i]}" ${pr(o.w===i)}><i style="--h:${r?[10,16,24][i]:(t==='pen'?[1,2,3,5,8]:[2,4,7])[i]}px"></i></button>`).join('');
+  const sp='<span class="gap"></span>',cnt=(k,n)=>`<span class="st"><button class="ib" data-n="${k}-" aria-label="${n} azalt">−</button><output>${o[k]}</output>&nbsp;${n}<button class="ib" data-n="${k}+" aria-label="${n} artır">+</button></span>`;
+  $('opts').innerHTML=t==='pen'?cols()+sp+wid():t==='hi'?col(HI)+sp+wid():
+    t==='line'?[['solid','Düz çizgi'],['dash','Kesik çizgi'],['dot','Noktalı çizgi']].map(([k,n])=>`<button class="ib" data-k="${k}" aria-label="${n}" title="${n}" ${pr(o.k===k)}><svg width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round">${dash[k]}</svg></button>`).join('')+sp+cols()+sp+wid():
+    t==='era'?`<button class="tx" data-m="all" ${pr(o.m==='all')}>Çizgiyi sil</button><button class="tx" data-m="part" ${pr(o.m==='part')}>Dokunduğum yeri sil</button>`+sp+wid(1):
+    t==='tab'?cnt('r','satır')+cnt('s','sütun')+sp+cols()+'<span class="hint">Sayfada köşeden köşeye çek</span>':(clip?'<button class="tx" data-paste="1" aria-pressed="true">Yapıştır</button>&nbsp;&nbsp;':'')+'<span class="hint">Etrafını çiz ya da tabloya dokun</span>';}
+$('tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=T[T.tool],d=b.dataset;
+  if(d.c)o.c=d.c;if(d.w)o.w=+d.w;if(d.k)o.k=d.k;if(d.m)o.m=d.m;if(d.paste){pasteMid();return}if(d.pal){palette();return}if(d.n)o[d.n[0]]=clamp(o[d.n[0]]+(d.n[1]==='+'?1:-1),1,20);tools()};
+
+function palette(){const p=$('pop');if(!p.hidden&&p.dataset.id==='pal'){shut();return}const bg=barBg,o=T[T.tool];p.dataset.id='pal';p.hidden=false;
+  p.innerHTML=`<div><h2>Renk seç</h2><div id="pal">${PAL.map(c=>`<button class="sw" data-pc="${c}" aria-label="${c}" aria-pressed="${o.c===c}" style="--c:${shade(c,bg)}"><i></i></button>`).join('')}</div></div><label class="row">Kendi rengim<input type="color" id="own" value="${o.c}"></label>`}
+function setColor(c){const o=T[T.tool];let i=T.renk.indexOf(o.c);if(T.renk.includes(c)){o.c=c;tools();return}if(i<1)i=T.renk.length-1;T.renk[i]=c;o.c=c;tools()}
+
+/* ---------- Görünüm ---------- */
+const base=$('base'),lc=$('live'),stage=$('stage'),g=base.getContext('2d'),l=lc.getContext('2d');
+const view={x:0,y:0,s:1};let cid=null,list=[],cw=1,ch=1,dpr=1,rect={left:0,top:0},raf=0,moving=false,mt=0;
+const fit=()=>Math.min(cw,1120)/(W+(cw>700?40:12));
+function size(){if($('ed').hidden)return;const r=stage.getBoundingClientRect(),of=cw>1?view.s/fit():1,my=view.y;rect=r;if(r.width===cw&&r.height===ch)return;
+  cw=r.width;ch=r.height;dpr=Math.min(2,window.devicePixelRatio||1);for(const c of[base,lc]){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr)}
+  view.s=fit()*of;view.y=my;bound();draw()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+function bound(){const vw=cw/view.s,vh=ch/view.s,m=14/view.s;view.x=vw>=W+2*m?(W-vw)/2:clamp(view.x,-m,W-vw+m);
+  view.y=clamp(view.y,-m,Math.max(-m,list.length*STEP+120/view.s-vh))}
+function need(){if(!raf)raf=requestAnimationFrame(draw)}
+function motion(){moving=true;clearTimeout(mt);mt=setTimeout(()=>{moving=false;need()},110);bound();need()}
+function bmp(P){if(P.bmp&&!P.stale)return P.bmp;const c=P.bmp??=document.createElement('canvas');if(!c.width||c.width!==1200){c.width=1200;c.height=1697}
+  const q=c.getContext('2d');q.setTransform(1.200,0,0,1.200,0,0);paint(q,P);P.stale=false;return c}
+let it0=0;
+function draw(){cancelAnimationFrame(raf);raf=0;if(!cid)return;const k=dpr*view.s;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,base.width,base.height);
+  const a=Math.max(0,Math.floor(view.y/STEP)),b=Math.min(list.length-1,Math.floor((view.y+ch/view.s)/STEP));
+  for(let i=a;i<=b;i++){const P=page(list[i]);load(P);at(g,i);
+    g.fillStyle='#0002';g.fillRect(-1.500,1,W+3,H+3);
+    const box=[clamp(view.x-2,0,W),clamp(view.y-i*STEP-2,0,H),clamp(view.x+cw/view.s+2,0,W),clamp(view.y-i*STEP+ch/view.s+2,0,H)];
+      let n=0;if(moving)for(const it of P.items)if(hit(geo(it).box,box))n++;
+    if(n>350)g.drawImage(bmp(P),0,0,W,H);else{g.save();g.beginPath();g.rect(0,0,W,H);g.clip();paint(g,P,box);g.restore()}}
+  const zt='%'+Math.round(view.s/fit()*100),zb=$('zoom').children[1];if(zb.textContent!==zt)zb.textContent=zt;
+  const m=$('more').style;m.width=Math.max(120,W*view.s)+'px';m.transform=`translate(${-view.x*view.s}px,${(list.length*STEP-view.y)*view.s}px)`;
+  overlay();
+  if(!moving){clearTimeout(it0);it0=setTimeout(()=>{ // komşu sayfaları hazırla, uzaktakilerin belleğini bırak
+    list.forEach((id,i)=>{const P=pages.get(id);if(!P)return;if((i<a-2||i>b+2)&&P.bmp){P.bmp.width=P.bmp.height=0;P.bmp=null;P.stale=true}});
+    for(let i=Math.max(0,a-1);i<=Math.min(list.length-1,b+1);i++){const P=page(list[i]);load(P);if(!act&&!gs)bmp(P)}
+    if(list.length&&bgOf(list[here()])!==barBg)tools();
+    sharpen(a,b);
+    const i=here();if(list[i]){const o=ls.get('dd-yer',{});o[cid]=list[i];ls.set('dd-yer',o);ls.set('dd-son',{cid,t:Date.now()})}},250)}}
+const at=(q,i)=>{const k=dpr*view.s;q.setTransform(k,0,0,k,-view.x*k,(i*STEP-view.y)*k)};
+const here=()=>clamp(Math.floor((view.y+ch/view.s*.4)/STEP),0,Math.max(0,list.length-1));
+function redraw(P,box){const i=list.indexOf(P.id);if(i<0)return;const b=[clamp(box[0]-3,0,W),clamp(box[1]-3,0,H),clamp(box[2]+3,0,W),clamp(box[3]+3,0,H)];
+  at(g,i);g.save();g.beginPath();g.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.clip();paint(g,P,b);g.restore();P.stale=true}
+let an=0;
+function goTo(i,soft){const y=Math.max(-14/view.s,i*STEP-12/view.s);stop();if(!soft||matchMedia('(prefers-reduced-motion:reduce)').matches){view.y=y;bound();need();return}
+  const f=view.y,t0=performance.now(),run=t=>{const q=Math.min(1,(t-t0)/260),e=1-(1-q)**3;view.y=f+(y-f)*e;motion();if(q<1)an=requestAnimationFrame(run)};an=requestAnimationFrame(run)}
+const stop=()=>{cancelAnimationFrame(an);an=0};
+function zoom(px,py,s){s=clamp(s,fit()*.45,fit()*20);const wx=view.x+px/view.s,wy=view.y+py/view.s;view.s=s;view.x=wx-px/s;view.y=wy-py/s;motion()}
+
+function zoomTo(px,py,s){stop();s=clamp(s,fit()*.45,fit()*20);const f=view.s,wx=view.x+px/f,wy=view.y+py/f,t0=performance.now(),wide=s<=fit()*1.01;
+  const run=t=>{const q=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,(t-t0)/200),e=1-(1-q)**3;view.s=f*(s/f)**e;view.x=wx-px/view.s;view.y=wy-py/view.s;if(q===1&&wide)view.x=(W-cw/view.s)/2;motion();an=q<1?requestAnimationFrame(run):0};an=requestAnimationFrame(run)}
+$('zoom').onclick=e=>{const z=e.target.closest('[data-z]')?.dataset.z;if(!z||performance.now()-penT<400)return;zoomTo(cw/2,z==='0'?0:ch/2,z==='0'?fit():view.s*(z==='+'?1.5:1/1.5))};
+
+/* ---------- Kalem ve parmak ---------- */
+let act=null,penT=-1e9;
+const XY=e=>[e.clientX-rect.left,e.clientY-rect.top];
+function where(p){const x=view.x+p[0]/view.s,y=view.y+p[1]/view.s,i=Math.floor(y/STEP);return{i,x,y:y-i*STEP,ok:i>=0&&i<list.length&&x>=0&&x<=W&&y-i*STEP<=H}}
+const loc=(e)=>{const p=XY(e);return[view.x+p[0]/view.s,view.y+p[1]/view.s-act.i*STEP]};
+
+/* Parmak hareketleri: tek parmak kaydırır, iki parmak aynı anda hem kaydırır hem yakınlaştırır.
+   Parmak sayısı değişince yalnızca referans tazelenir; sayfa durmadan geçiş yapılır. */
+let gs=null,dead=new Set(),tap=null;
+const isPen=t=>t.touchType==='stylus';
+function touches(e){const now=[...e.touches],ids=new Set(now.map(t=>t.identifier));for(const d of dead)if(!ids.has(d))dead.delete(d);
+  const pen=performance.now()-penT<1200;
+  if(act&&!act.touch)for(const t of now)if(!isPen(t))dead.add(t.identifier);            // yazarken değen avuç
+  if(pen&&e.type==='touchstart')for(const t of e.changedTouches)if(Math.max(t.radiusX||0,t.radiusY||0)>38)dead.add(t.identifier);
+  return now.filter(t=>!isPen(t)&&!dead.has(t.identifier)&&stage.contains(t.target)&&!t.target.closest('#selbar,#pop,#zoom'))}
+function gesture(e){
+  if(e.target===base&&e.cancelable||(e.type==='touchmove'&&gs?.moved&&e.cancelable))e.preventDefault();
+  const L=touches(e),t=performance.now();
+  if(act&&act.touch){if(L.length<2||t-act.t0>350)return;cancel()}
+  if(L.length===1&&T.finger&&!gs?.two){gs=null;return}
+  if(!L.length){const s=gs;gs=null;if(!s)return;
+    if(s.moved&&!s.two&&t-s.t<60&&Math.hypot(s.vx,s.vy)>.15)return glide(s.vx,s.vy);
+    if(!s.moved&&!s.two&&t-s.t0<260&&t-penT>900){if(tap&&t-tap.t<330&&Math.hypot(tap.x-s.x,tap.y-s.y)<45){tap=null;zoomTo(s.x,s.y,view.s>fit()*1.15?fit():fit()*2.5)}else tap={t,x:s.x,y:s.y}}
+    need();return}
+  const P=L.slice(0,2).map(XY),key=L.slice(0,2).map(q=>q.identifier).join(),x=P.reduce((a,p)=>a+p[0],0)/P.length,y=P.reduce((a,p)=>a+p[1],0)/P.length,d=P[1]?Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]):0;
+  if(!gs){const run=!!an;stop();gs={key,x,y,d,t,t0:t,vx:0,vy:0,moved:run||L.length>1,two:L.length>1};return}
+  if(gs.key!==key){Object.assign(gs,{key,x,y,d,t,vx:0,vy:0});if(L.length>1)gs.two=gs.moved=true;return}
+  if(!gs.moved){if(Math.hypot(x-gs.x,y-gs.y)<5)return;gs.moved=true}
+  const dt=Math.max(1,t-gs.t),dx=x-gs.x,dy=y-gs.y;
+  if(d&&gs.d>20)zoom(gs.x,gs.y,view.s*(d/gs.d)**1.2);
+  view.x-=dx/view.s;view.y-=dy/view.s;Object.assign(gs,{x,y,d,t,vx:gs.vx*.6+dx/dt*.4,vy:gs.vy*.6+dy/dt*.4});motion()}
+function glide(vx,vy){let t0=performance.now();const run=t=>{const d=clamp(t-t0,0,40);t0=t;view.x-=vx*d/view.s;view.y-=vy*d/view.s;const f=.9965**d;vx*=f;vy*=f;motion();an=Math.hypot(vx,vy)>.02?requestAnimationFrame(run):0};an=requestAnimationFrame(run)}
+for(const n of['touchstart','touchmove','touchend','touchcancel'])stage.addEventListener(n,gesture,{passive:false});
+for(const n of['gesturestart','gesturechange','contextmenu'])stage.addEventListener(n,e=>{if(!e.target.closest?.('#pop'))e.preventDefault()});
+
+base.addEventListener('pointerdown',e=>{e.preventDefault();shut();document.activeElement?.blur?.();
+  const touch=e.pointerType==='touch';
+  if(touch){if(!T.finger||act||gs)return}
+  else{if(e.pointerType==='mouse'&&e.button!==0)return;stop();gs=null;if(e.pointerType==='pen')penT=performance.now();if(act)finish()}
+  try{base.setPointerCapture(e.pointerId)}catch(_){}
+  const w=where(XY(e));if(!w.ok)return;begin(e,w,touch)});
+base.addEventListener('pointermove',e=>{
+  if(!act||e.pointerId!==act.id)return;if(e.pointerType==='pen')penT=performance.now();
+  const L=e.getCoalescedEvents?.();for(const q of L&&L.length?L:[e])moveTo(q);act.pred=act.t==='pen'?(e.getPredictedEvents?.()||[]).slice(0,3).map(loc):[];
+  if(!act.r)act.r=requestAnimationFrame(()=>{if(act){act.r=0;overlay()}})});
+const up=e=>{if(!act||e.pointerId!==act.id)return;if(e.pointerType==='pen')penT=performance.now();if(e.type==='pointerup')moveTo(e,true);finish()};
+base.addEventListener('pointerup',up);base.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{if(e.target.closest('#pop'))return;e.preventDefault();stop();const p=XY(e);if(e.ctrlKey||e.metaKey)zoom(p[0],p[1],view.s*Math.exp(-e.deltaY*.01));else{view.x+=e.deltaX/view.s;view.y+=e.deltaY/view.s;motion()}},{passive:false});
+
+function begin(e,w,touch){const P=page(list[w.i]),t=T.tool;if(moving){moving=false;clearTimeout(mt);draw()}
+  const bg=bgOf(P.id);lc.style.mixBlendMode=t==='hi'?(DARK.has(bg)?'lighten':'multiply'):'';
+  act={id:e.pointerId,t0:performance.now(),bg,touch,t,P,i:w.i,a:[w.x,w.y],b:[w.x,w.y],pts:[],pred:[],op:{pid:P.id,add:[],rem:[]}};
+  if(t==='sel')return selStart(w);clearSel();
+  if(t==='pen'||t==='hi')act.pts=[[w.x,w.y,pressure(e)]];if(t==='era')erase(w.x,w.y);overlay()}
+const pressure=e=>e.pointerType==='pen'&&e.pressure>0?clamp(Math.round(e.pressure*15),1,15):7;
+function moveTo(e,last){const p=loc(e),o=act.b;act.b=p;
+  if(act.t==='pen'||act.t==='hi'){const q=act.pts.at(-1),pr=pressure(e),k=last?1:.62,n=[q[0]+(p[0]-q[0])*k,q[1]+(p[1]-q[1])*k,last?q[2]:q[2]+(pr-q[2])*.4];
+    if(!act.snap&&Math.hypot(n[0]-q[0],n[1]-q[1])*view.s>(last?.2:.45))act.pts.push(n);if(!last)rest(p)}
+  else if(act.t==='era'){const r=WD.era[T.era.w]/view.s*fit(),d=Math.hypot(p[0]-o[0],p[1]-o[1]),n=Math.max(1,Math.ceil(d/r));for(let i=1;i<=n;i++)erase(o[0]+(p[0]-o[0])*i/n,o[1]+(p[1]-o[1])*i/n)}
+  else if(act.t==='sel')selMove(p)}
+
+/* ---------- Karalayınca sil ----------
+   Üst üste gidip gelen, var olan yazıyı kesen hızlı çizim "karalama" sayılır. Tabloya, fotoğrafa ve PDF'e dokunmaz. */
+function hull(Q){const L=[...Q].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=A2=>{const o=[];for(const p of A2){while(o.length>1&&(o.at(-1)[0]-o.at(-2)[0])*(p[1]-o.at(-2)[1])-(o.at(-1)[1]-o.at(-2)[1])*(p[0]-o.at(-2)[0])<=0)o.pop();o.push(p)}o.pop();return o};return[...half(L),...half(L.reverse())]}
+function passes(pts){ // hangi yönde en çok gidip geliyor?
+  let best={n:0};for(let d=0;d<12;d++){const c=Math.cos(d*Math.PI/12),q=Math.sin(d*Math.PI/12),v=pts.map(p=>p[0]*c+p[1]*q),lo=Math.min(...v),hi=Math.max(...v),amp=(hi-lo)*.42;if(amp<=0)continue;
+    let br=[0],ext=v[0],dir=0,ei=0;for(let i=1;i<v.length;i++){if(dir>=0&&v[i]>ext||dir<=0&&v[i]<ext){if(!dir&&Math.abs(v[i]-v[0])>amp)dir=Math.sign(v[i]-v[0]);if(dir||Math.abs(v[i]-v[0])>Math.abs(ext-v[0])){ext=v[i];ei=i}}else if(dir&&Math.abs(v[i]-ext)>amp){br.push(ei);dir=-dir;ext=v[i];ei=i}}
+    br.push(v.length-1);const n=br.length-1;if(n>best.n||(n===best.n&&hi-lo>best.w))best={n,br,w:hi-lo}}return best}
+const cuts=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+function scribble(P,raw){const u=1/view.s,pts=thin(raw.map(p=>[p[0],p[1],7]),1.2*u);if(pts.length<6)return null;
+  let a=1e9,b=1e9,c=-1e9,d=-1e9,len=0;pts.forEach((p,i)=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);if(i)len+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])});
+  const D=Math.hypot(c-a,d-b);if(D<28*u||D<20||len<D*2.2)return null; // küçük doldurmalar (devre düğümü gibi) karalama değildir
+  const Z=passes(pts);if(Z.n<5)return null;
+  const zones=[];for(let i=0;i<Math.max(1,Z.br.length-3);i++)zones.push(hull(pts.slice(Z.br[i],Z.br[Math.min(Z.br.length-1,i+3)]+1)));
+  const h=hull(pts),area=Math.abs(h.reduce((s2,p,i)=>{const q=h[(i+1)%h.length];return s2+p[0]*q[1]-q[0]*p[1]},0))/2,flat=area/D<13*u,R4=(flat?12:3)*u; // yazının üstünden düz gidip gelme
+  const inn=(x,y)=>zones.some(z=>{let ok=z.length>2;for(let i=0;i<z.length;i++){const q=z[i],w=z[(i+1)%z.length];if((w[0]-q[0])*(y-q[1])-(w[1]-q[1])*(x-q[0])<0)ok=false;if(segD(x,y,q,w)<=R4)return true}return ok});
+  const B=[a-R4,b-R4,c+R4,d+R4],rem=[],add=[];let cross=0,over=0;
+  for(const it of P.items){if(it.t==='t'||it.t==='i'||!hit(geo(it).box,B))continue;const q=geo(it).pts;let n=0;
+    if(it.t!=='h')for(let i=1;i<q.length;i++)for(let j=1;j<pts.length;j++)if(cuts(q[i-1],q[i],pts[j-1],pts[j]))n++;
+    cross+=n;
+    const st=3*u,F=[q[0]];for(let i=1;i<q.length;i++){const m=Math.max(1,Math.ceil(Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])/st));for(let k=1;k<=m;k++)F.push([q[i-1][0]+(q[i][0]-q[i-1][0])*k/m,q[i-1][1]+(q[i][1]-q[i-1][1])*k/m,q[i-1][2]+(q[i][2]-q[i-1][2])*k/m])}
+    const I=F.map(p=>inn(p[0],p[1])),k=I.filter(Boolean).length,f=k/F.length;if(!k)continue;if(n)over+=k*st;
+    if(f>=.68){rem.push(it);continue}
+    if(it.t==='h'||!n||(f<.3&&k*st<D*.45))continue;
+    rem.push(it);let run=[];const end=()=>{if(run.length*st>5*u){const t=thin(run,.15*u),v={...it,i:uid(8),z:it.z+(add.length+1)/1e4};if(it.t==='l')v.a=[t[0][0],t[0][1],t.at(-1)[0],t.at(-1)[1]].map(rd);else{v.k=100;v.d=enc(t,100)}add.push(v)}run=[]};
+    F.forEach((p,i)=>{if(I[i])end();else run.push(p)});end()}
+  if(!rem.length||cross<Math.max(3,Z.n*.4))return null;
+  // altta az çizim varsa (bir çizginin üstüne yazı yazmak gibi) yalnızca çok sık karalamayı kabul et
+  if(over<D*1.8&&len<D*4.6)return null;
+  return{rem,add}}
+
+/* ---------- Basılı tutunca düzelt ---------- */
+const HOLD=450,HOLDL=320; // çizgi daha çabuk, şekiller biraz daha geç
+function rest(p){ // kalem bir yerde durunca şekli tanı
+  const S=act.snap;
+  if(S){if(!S.line)return;const dx=p[0]-S.at[0],dy=p[1]-S.at[1],m=Math.hypot(dx,dy)*view.s;S.more.push([p[0],p[1],7]);if(m<=10&&!S.go)return;
+    if(!S.turn&&m>26){S.turn=true;const A2=act.pts[0],vx=S.at[0]-A2[0],vy=S.at[1]-A2[1];
+      if(performance.now()-S.t<550&&Math.abs(vx*dx+vy*dy)/(Math.hypot(vx,vy)*Math.hypot(dx,dy))<.55){act.pts.push(...S.more);act.snap=null;act.still=null;return}} // köşede duraksamış, şekil çizmeye devam ediyor
+    S.go=true;S.pts=straight(act.pts[0],p);return}
+  if(act.still&&Math.hypot(p[0]-act.still[0],p[1]-act.still[1])*view.s<8)return;
+  act.still=p;clearTimeout(act.ht);const a=act,look=only=>{if(act!==a||a.snap)return;const r=perfect(a.pts,46/view.s,only||a.t==='hi');
+    if(r){r.at=a.b;r.t=performance.now();r.more=[];a.snap=r;a.pred=[];overlay()}else if(only)a.ht=setTimeout(look,HOLD-HOLDL)};a.ht=setTimeout(()=>look(true),HOLDL)}
+function straight(a,b){const e=cl(b),dx=e[0]-a[0],dy=e[1]-a[1],L=Math.hypot(dx,dy),n=Math.atan2(dy,dx)/(Math.PI/4),r=Math.round(n);
+  const q=Math.abs(n-r)<(r%2?.09:.15)?cl([a[0]+Math.cos(r*Math.PI/4)*L,a[1]+Math.sin(r*Math.PI/4)*L]):e;return[[a[0],a[1],7],[q[0],q[1],7]]}
+function lineLike(pts,min){ // beklerken oluşan titreme ve uçtaki kıvrım sayılmaz
+  const Z=pts.at(-1),r=min*.22;let k=pts.length-1;while(k>1&&Math.hypot(pts[k-1][0]-Z[0],pts[k-1][1]-Z[1])<r)k--;
+  const A0=pts[0],Q=[...pts.slice(0,k),Z],L=Math.hypot(Z[0]-A0[0],Z[1]-A0[1]);if(L<min*.62)return null;
+  let len=0,sum=0;for(let i=1;i<Q.length;i++)len+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);
+  const lim=Math.max(L*.15,min*.16);for(const p of Q){const d=segD(p[0],p[1],A0,Z);if(d>lim)return null;sum+=d}
+  if(len>L*1.4||sum/Q.length>Math.max(L*.1,min*.11))return null;
+  return{line:true,pts:straight(A0,Z)}}
+function perfect(raw,min,lineOnly){
+  let pts=raw.map(p=>[p[0],p[1],7]);if(pts.length<2)return null;const li=lineLike(pts,min);if(li||lineOnly||pts.length<8)return li;
+  {const r=min*.09,o=[pts[0]];for(const p of pts)if(Math.hypot(p[0]-o.at(-1)[0],p[1]-o.at(-1)[1])>=r)o.push(p);if(o.length<8)return null; // elin dururken titremesini at
+    const z=o.at(-1);let k=o.length-1;while(k>8&&Math.hypot(o[k-1][0]-z[0],o[k-1][1]-z[1])<min*.13)k--;pts=[...o.slice(0,k),z]}
+  const n=pts.length;
+  let a=1e9,b=1e9,c=-1e9,d=-1e9,len=0;pts.forEach((p,i)=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1]);if(i)len+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])});
+  const D=Math.hypot(c-a,d-b),A0=pts[0],Z=pts[n-1];let L=Math.hypot(Z[0]-A0[0],Z[1]-A0[1]);if(D<min)return null;
+  if(L>D*.3||len<D*1.6||len>D*4.2)return null;
+  // eşit aralıklı kapalı halka
+  { // bitişte taşan kuyruğu at: başlangıca en yakın noktada kapat
+    let k=n-1,bd=L;for(let i=n-1;i>n*.7;i--){const q=Math.hypot(pts[i][0]-A0[0],pts[i][1]-A0[1]);if(q<bd-D*.02){bd=q;k=i}}pts.length=k+1;len=0;for(let i=1;i<=k;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L=bd}
+  const ring=[...pts,A0],N=96,R2=[];{let per=len+L,acc=0,k=0;for(let i=1;i<ring.length;i++){const p=ring[i-1],q=ring[i],m=Math.hypot(q[0]-p[0],q[1]-p[1]);while(k<N&&acc+m>=per*k/N){const t=m?(per*k/N-acc)/m:0;R2.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);k++}acc+=m}}
+  // elips: en iyi eksen açısını dene
+  let el={e:1};for(let g2=0;g2<18;g2++){const t=g2*Math.PI/18,C=Math.cos(t),S=Math.sin(t);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const Q=R2.map(p=>{const x=p[0]*C+p[1]*S,y=-p[0]*S+p[1]*C;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);return[x,y]});
+    const rx=(x1-x0)/2,ry=(y1-y0)/2,mx=(x0+x1)/2,my=(y0+y1)/2,e=Q.reduce((s2,q)=>s2+Math.abs(Math.hypot((q[0]-mx)/rx,(q[1]-my)/ry)-1),0)/Q.length;if(e<el.e-.004)el={e,rx,ry,t,cx:mx*C-my*S,cy:mx*S+my*C}}
+  // köşeler: halkada yön değişimi en keskin noktalar
+  const K=5,turn=R2.map((p,i)=>{const u=R2[(i+R2.length-K)%R2.length],v=R2[(i+K)%R2.length],x1=p[0]-u[0],y1=p[1]-u[1],x2=v[0]-p[0],y2=v[1]-p[1];return Math.abs(Math.atan2(x1*y2-y1*x2,x1*x2+y1*y2))});
+  const M=R2.length,cor=[];turn.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]).forEach(([v,i])=>{if(v>.72&&cor.every(j=>Math.min((i-j+M)%M,(j-i+M)%M)>7))cor.push(i)});cor.sort((x,y)=>x-y);
+  for(let go=true;go&&cor.length>4;){go=false;for(let j=0;j<cor.length;j++){const q=R2[cor[j]],w=R2[cor[(j+1)%cor.length]],u=R2[cor[(j+cor.length-1)%cor.length]],near2=Math.hypot(q[0]-w[0],q[1]-w[1])<D*.17,flat=segD(q[0],q[1],u,w)<D*.045;if(near2||flat){const k=(j+1)%cor.length;cor.splice(flat||turn[cor[j]]<turn[cor[k]]?j:k,1);go=true;break}}}
+  const round=()=>{let{rx,ry,t,cx,cy}=el;if(Math.abs(rx/ry-1)<.17)rx=ry=(rx+ry)/2;else{const q=Math.round(t/(Math.PI/2));if(Math.abs(t-q*Math.PI/2)<.2)t=q*Math.PI/2}
+    const o=[];for(let i=0;i<=56;i++){const w=i/56*Math.PI*2,x=Math.cos(w)*rx,y=Math.sin(w)*ry;o.push([cx+x*Math.cos(t)-y*Math.sin(t),cy+x*Math.sin(t)+y*Math.cos(t),7])}return{kind:'daire',pts:o}};
+  let spin=0;for(let i=0;i<M;i+=8){const q=k=>R2[(i+k)%M],x1=q(8)[0]-q(0)[0],y1=q(8)[1]-q(0)[1],x2=q(16)[0]-q(8)[0],y2=q(16)[1]-q(8)[1];spin+=Math.atan2(x1*y2-y1*x2,x1*x2+y1*y2)}
+  if(Math.abs(Math.abs(spin)-Math.PI*2)>2.4)return null; // kendini kesen ya da tam dönmeyen çizim şekil değildir
+  if(el.e<.045||(el.e<.085&&(cor.length<3||cor.length>5)))return round();
+  if(cor.length<3||cor.length>6)return el.e<.1?round():null;
+  // kenarlara doğru uydur, kesişimlerinden köşeleri bul
+  const m=cor.length,ln=cor.map((i,j)=>{const k=cor[(j+1)%m],cnt=(k-i+M)%M||M,g2=Math.max(1,Math.round(cnt*.16)),Q=[];for(let q=g2;q<=cnt-g2;q++)Q.push(R2[(i+q)%M]);const x=Q.reduce((s2,q)=>s2+q[0],0)/Q.length,y=Q.reduce((s2,q)=>s2+q[1],0)/Q.length;let xx=0,xy=0,yy=0;for(const q of Q){xx+=(q[0]-x)**2;xy+=(q[0]-x)*(q[1]-y);yy+=(q[1]-y)**2}
+    return{x,y,t:.5*Math.atan2(2*xy,xx-yy),w:cnt,e:Q.reduce((s2,q)=>Math.max(s2,Math.abs(-(q[0]-x)*Math.sin(.5*Math.atan2(2*xy,xx-yy))+(q[1]-y)*Math.cos(.5*Math.atan2(2*xy,xx-yy)))),0)}});
+  if(ln.some(q=>q.e>D*.075))return el.e<.1?round():null;
+  const cross=(p,q)=>{const s2=Math.sin(q.t-p.t);if(Math.abs(s2)<.2)return null;const r=((q.x-p.x)*Math.sin(q.t)-(q.y-p.y)*Math.cos(q.t))/s2;return[p.x+Math.cos(p.t)*r,p.y+Math.sin(p.t)*r]};
+  const out=V=>{const o=[];V.forEach((v,i)=>{for(const w of[V[(i+m-1)%m],V[(i+1)%m]]){const l2=Math.hypot(w[0]-v[0],w[1]-v[1])||1,k=[v[0]+(w[0]-v[0])/l2*.6,v[1]+(w[1]-v[1])/l2*.6];if(w===V[(i+m-1)%m])o.push(k,v);else o.push(k)}});o.push(o[0]);return o.map(q=>[q[0],q[1],7])};
+  if(m===4){let S=0,C=0;for(const q of ln){S+=Math.sin(4*q.t)*q.w;C+=Math.cos(4*q.t)*q.w}let t=Math.atan2(S,C)/4;const off=ln.map(q=>{let z=(q.t-t)%(Math.PI/2);if(z>Math.PI/4)z-=Math.PI/2;if(z<-Math.PI/4)z+=Math.PI/2;return Math.abs(z)}),par=ln.map(q=>Math.round((q.t-t)/(Math.PI/2))&1);
+    if(Math.max(...off)<.3&&par[0]!==par[1]&&par[0]===par[2]&&par[1]===par[3]){ // dikdörtgen
+      if(Math.abs(t)<.16)t=0;const c2=Math.cos(t),s2=Math.sin(t),u=q=>q.x*c2+q.y*s2,v=q=>-q.x*s2+q.y*c2,H2=ln.filter((_,i)=>!par[i]).map(v).sort((x,y)=>x-y),V2=ln.filter((_,i)=>par[i]).map(u).sort((x,y)=>x-y);
+      let x0=V2[0],x1=V2[1],y0=H2[0],y1=H2[1];const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return null;const sq=Math.abs(w/h-1)<.14;if(sq){const k=(w+h)/4,mx=(x0+x1)/2,my=(y0+y1)/2;x0=mx-k;x1=mx+k;y0=my-k;y1=my+k}
+      return{kind:sq?'kare':'dikdörtgen',pts:out([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>[x*c2-y*s2,x*s2+y*c2]))}}}
+  for(const q of ln){const r=Math.round(q.t/(Math.PI/2))*Math.PI/2;if(Math.abs(q.t-r)<.12)q.t=r}
+  const V=ln.map((q,i)=>cross(ln[(i+m-1)%m],q));if(V.some(v=>!v||v[0]<a-D*.25||v[0]>c+D*.25||v[1]<b-D*.25||v[1]>d+D*.25))return null;
+  return{kind:m===3?'üçgen':'çokgen',pts:out(V)}}
+const cancel=()=>{const a=act;act=null;if(a.op.rem.length||a.op.add.length){apply(a.op,true);need()}if(a.P.hide){a.P.hide=null;need()}overlay()};
+const cl=p=>[clamp(p[0],0,W),clamp(p[1],0,H)];
+function ruler(){const a=act.a,b=cl(act.b),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),n=Math.atan2(dy,dx)/(Math.PI/4),r=Math.round(n);
+  if(L>20&&Math.abs(n-r)<.075){const t=r*Math.PI/4;return[a[0],a[1],...cl([a[0]+Math.cos(t)*L,a[1]+Math.sin(t)*L])].map(rd)}return[a[0],a[1],b[0],b[1]].map(rd)}
+const rd=v=>Math.round(v*100)/100;
+function table(){const o=T.tab,a=act.a;let b=cl(act.b),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);
+  if(w<30||h<20){w=Math.min(W-40,o.s*170);h=Math.min(H-40,o.r*62);x=clamp(a[0],20,W-20-w);y=clamp(a[1],20,H-20-h)}
+  return{t:'t',c:o.c,w:2,x:rd(x),y:rd(y),cw:Array(o.s).fill(rd(w/o.s)),rh:Array(o.r).fill(rd(h/o.r))}}
+function finish(){const a=act,P=a.P,t=a.t;let it=null;clearTimeout(a.ht);
+  if(t==='sel'){selEnd();act=null;overlay();return}
+  if(t==='pen'||t==='hi')it={t:t==='pen'?'p':'h',c:T[t].c,w:WD[t][T[t].w],...(view.s>1.6?{k:100}:{}),d:enc(thin(a.pts,.28/Math.max(1,view.s)),view.s>1.6?100:10)};
+  if(a.snap){ // önce elle çizilen, sonra düzgün hali: tek "geri al" ilkine döner
+    const raw={i:uid(8),z:nextZ(P),...it};addIt(P,raw);commit({pid:P.id,add:[raw],rem:[]},true);
+    const fin={...raw,i:uid(8),k:100,d:enc(a.snap.pts,100)};act=null;commit({pid:P.id,rem:[raw],add:[fin]});redraw(P,geo(fin).box);overlay();return}
+  if(t==='pen'&&T.karala){const k=scribble(P,a.pts);
+    if(k){const raw={i:uid(8),z:nextZ(P),...it};addIt(P,raw);commit({pid:P.id,add:[raw],rem:[]},true);act=null;commit({pid:P.id,rem:[raw,...k.rem],add:k.add});draw();
+      if(!ls.get('dd-ipucu2')){ls.set('dd-ipucu2',1);toast('Karaladığın yer silindi. Geri al ile geri getirebilirsin')}return}}
+  if(t==='line'){const q=ruler();if(Math.hypot(q[0]-q[2],q[1]-q[3])>4)it={t:'l',k:T.line.k,c:T.line.c,w:WD.line[T.line.w],a:q}}
+  if(t==='tab')it=table();
+  act=null;
+  if(it){it={i:uid(8),z:nextZ(P),...it};addIt(P,it);commit({pid:P.id,add:[it],rem:[]},true);
+    at(g,a.i);g.save();g.beginPath();g.rect(0,0,W,H);g.clip();drawItem(g,it,a.bg);g.restore();
+    if(P.bmp&&!P.stale){const q=P.bmp.getContext('2d');q.setTransform(1.200,0,0,1.200,0,0);drawItem(q,it,a.bg)}}
+  if(t==='era')commit(a.op,true);
+  overlay();
+  if(t==='tab'){setTool(prev);if(!ls.get('dd-ipucu')){ls.set('dd-ipucu',1);toast('Tabloyu taşımak için Seç aracıyla üstüne dokun')}}}
+
+/* Silgi tabloya dokunmaz; içindeki yazıyı silerken tablo bozulmasın diye. */
+function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?clamp(((px-a[0])*dx+(py-a[1])*dy)/L,0,1):0;return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+const near=(it,x,y,r)=>{const p=geo(it).pts;if(p.length===1)return Math.hypot(p[0][0]-x,p[0][1]-y)<r;for(let i=0;i<p.length-1;i++)if(segD(x,y,p[i],p[i+1])<r)return true;return false};
+function split(pts,x,y,r){const out=[];let run=[];const inn=p=>Math.hypot(p[0]-x,p[1]-y)<r,mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  if(!inn(pts[0]))run=[pts[0]];
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],fx=a[0]-x,fy=a[1]-y,A2=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),D=B*B-4*A2*(fx*fx+fy*fy-r*r);
+    if(A2&&D>0){const q=Math.sqrt(D),t1=(-B-q)/(2*A2),t2=(-B+q)/(2*A2);
+      if(t1>0&&t1<1){run.push(mix(a,b,t1));out.push(run);run=[]}if(t2>0&&t2<1)run=[mix(a,b,t2)]}
+    if(!inn(b))run.push(b)}
+  if(run.length)out.push(run);return out.filter(q=>q.length>1&&Math.hypot(q[0][0]-q.at(-1)[0],q[0][1]-q.at(-1)[1])+q.length>2.500)}
+function erase(x,y){const P=act.P,op=act.op,r=WD.era[T.era.w]/view.s*fit(),part=T.era.m==='part',B=[x-r,y-r,x+r,y+r];
+  for(const it of[...P.items]){if(it.t==='t'||it.t==='i'||!hit(geo(it).box,B)||!near(it,x,y,r+(part?0:it.w/2)))continue;
+    remIt(P,it);const k=op.add.indexOf(it);if(k>=0)op.add.splice(k,1);else op.rem.push(it);
+    if(part)for(const q of split(geo(it).pts,x,y,r)){const n={...it,i:uid(8)};if(it.t==='l')n.a=[q[0][0],q[0][1],q.at(-1)[0],q.at(-1)[1]].map(rd);else n.d=enc(q,it.k);addIt(P,n);op.add.push(n)}
+    redraw(P,geo(it).box)}}
+
+/* ---------- Seçim ---------- */
+let sel=null,pasteAt=null,clip=ls.get('dd-pano',null),pasteN=0;
+if(!Array.isArray(clip?.items)||!clip.items.length)clip=null;
+function copySel(){if(!sel)return;clip={items:sel.items,box:sel.box,tbl:sel.items.indexOf(sel.tbl)};pasteN=0;ls.set('dd-pano',clip);clearSel();tools();toast('Kopyalandı. Yapıştırmak istediğin boş yere kalemle dokun')}
+function paste(P,x,y){if(!clip)return;const b=clip.box,w=b[2]-b[0],h=b[3]-b[1],dx=clamp(x-w/2,2,Math.max(2,W-2-w))-b[0],dy=clamp(y-h/2,2,Math.max(2,H-2-h))-b[1];let z=nextZ(P);
+  const add=clip.items.map(it=>({...bake({it,dx,dy,f:1}),i:uid(8),z:z++}));commit({pid:P.id,rem:[],add});need();if(T.tool!=='sel')setTool('sel');pasteAt=null;pick(P,add,clip.tbl>=0?add[clip.tbl]:null)}
+function pasteMid(){if(!clip||!list.length)return;const i=here(),o=(pasteN++%6)*26,y0=clamp(view.y-i*STEP,0,H),y1=clamp(view.y+ch/view.s-i*STEP,0,H);paste(page(list[i]),clamp(view.x+cw/view.s/2,0,W)+o,(y0+y1)/2+o)}
+const pasteBar=()=>$('selbar').innerHTML='<button class="tx" data-s="paste">Yapıştır</button>';
+const boxOf=L=>L.reduce((b,x)=>{const c=geo(x).box;return[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[2]),Math.max(b[3],c[3])]},[1e9,1e9,-1e9,-1e9]);
+const mid=it=>{const b=geo(it).box;return[(b[0]+b[2])/2,(b[1]+b[3])/2]};
+function pick(P,items,tbl){if(!items.length){clearSel();return}sel={P,items,tbl:tbl||null,box:tbl?geo(tbl).box:boxOf(items)};
+  const st=(k,n)=>`<span class="st"><button class="ib" data-s="${k}-" aria-label="${n} sil">−</button>${n}<button class="ib" data-s="${k}+" aria-label="${n} ekle">+</button></span><span class="gap"></span>`;
+  $('selbar').innerHTML=(tbl?st('r','Satır')+st('c','Sütun'):'')+'<button class="tx" data-s="copy">Kopyala</button><button class="tx" data-s="dup">Çoğalt</button><button class="tx danger" data-s="del">Sil</button>';overlay()}
+function clearSel(){pasteAt=null;if(sel){sel=null;overlay()}$('selbar').hidden=true}
+function selStart(w){act.t='sel';act.mode='lasso';act.path=[[w.x,w.y]];
+  if(sel&&sel.P===act.P){const b=sel.box,h=26/view.s;
+    if(Math.hypot(w.x-b[2],w.y-b[3])<h)act.mode='size';
+    else if(w.x>b[0]-h/2&&w.x<b[2]+h/2&&w.y>b[1]-h/2&&w.y<b[3]+h/2){act.mode='move';const t=sel.tbl;
+      if(t){let x=t.x;for(let i=0;i<t.cw.length-1;i++){x+=t.cw[i];if(Math.abs(w.x-x)<h/2.500){act.mode='col';act.k=i}}
+        let y=t.y;for(let i=0;act.mode==='move'&&i<t.rh.length-1;i++){y+=t.rh[i];if(Math.abs(w.y-y)<h/2.500){act.mode='rowl';act.k=i}}}}}
+  if(act.mode==='lasso')clearSel();else{$('selbar').hidden=true}}
+function selMove(p){if(act.mode==='lasso'){const q=act.path.at(-1);if(Math.hypot(p[0]-q[0],p[1]-q[1])*view.s>3)act.path.push(p);return}
+  if(!act.go){if(Math.hypot(p[0]-act.a[0],p[1]-act.a[1])*view.s<4)return;act.go=true;act.P.hide=new Set(sel.items.map(x=>x.i));redraw(act.P,boxOf(sel.items))}
+  act.prev=change(p[0]-act.a[0],p[1]-act.a[1])}
+function change(dx,dy){const b=sel.box,t=sel.tbl,m=act.mode;
+  if(m==='move'){dx=clamp(dx,-b[0]+2,W-2-b[2]);dy=clamp(dy,-b[1]+2,H-2-b[3]);return sel.items.map(it=>({it,dx,dy,f:1}))}
+  if(m==='size'&&!t){const w=b[2]-b[0],h=b[3]-b[1],f=clamp(Math.max((w+dx)/w,(h+dy)/h),.15,Math.max(.2,Math.min((W-2-b[0])/w,(H-2-b[1])/h)));return sel.items.map(it=>({it,f,dx:b[0]*(1-f),dy:b[1]*(1-f)}))}
+  const n={...t,cw:[...t.cw],rh:[...t.rh]};
+  if(m==='size'){const w=b[2]-b[0],h=b[3]-b[1],fx=clamp(w+dx,24*t.cw.length,W-2-b[0])/w,fy=clamp(h+dy,20*t.rh.length,H-2-b[1])/h;n.cw=t.cw.map(v=>rd(v*fx));n.rh=t.rh.map(v=>rd(v*fy))}
+  const A2=m==='col'?n.cw:n.rh,i=act.k,d=m==='col'?dx:dy;
+  if(m!=='size'){const q=clamp(d,20-A2[i],A2[i+1]-20);A2[i]=rd(A2[i]+q);A2[i+1]=rd(A2[i+1]-q)}
+  return remap(t,n)}
+function remap(t,n){const f=(v,o,A2,o2,B)=>{for(let j=0,x=o,y=o2;j<A2.length;j++){if(v<x+A2[j]||j===A2.length-1)return j<B.length?y+(v-x)/A2[j]*B[j]-v:0;x+=A2[j];y+=B[j]||0}return 0};
+  return sel.items.map(it=>{if(it===t)return{it:n,dx:0,dy:0,f:1};const c=mid(it);return{it,f:1,dx:f(c[0],t.x,t.cw,n.x,n.cw),dy:f(c[1],t.y,t.rh,n.y,n.rh)}})}
+function bake({it,dx,dy,f}){if(f===1&&!dx&&!dy)return it;const X=v=>rd(v*f+dx),Y=v=>rd(v*f+dy);
+  if(it.t==='t')return{...it,x:X(it.x),y:Y(it.y),cw:it.cw.map(v=>rd(v*f)),rh:it.rh.map(v=>rd(v*f))};
+  if(it.t==='i')return{...it,x:X(it.x),y:Y(it.y),gw:rd(it.gw*f),gh:rd(it.gh*f)};
+  if(it.t==='l')return{...it,w:it.w*f,a:[X(it.a[0]),Y(it.a[1]),X(it.a[2]),Y(it.a[3])]};
+  const k=f<1?100:it.k||10;return{...it,w:it.w*f,k,d:enc(geo(it).pts.map(p=>[p[0]*f+dx,p[1]*f+dy,p[2]]),k)}}
+function settle(L){const old=sel.items,P=sel.P,ti=old.indexOf(sel.tbl),add=L.map(bake);P.hide=null;commit({pid:P.id,rem:old,add});need();pick(P,add,ti>=0?add[ti]:null)}
+function selEnd(){const P=act.P;if(act.mode!=='lasso'){P.hide=null;if(act.prev)settle(act.prev);else pick(P,sel.items,sel.tbl);return}
+  const q=act.path,B=q.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[1e9,1e9,-1e9,-1e9]);
+  if(Math.max(B[2]-B[0],B[3]-B[1])*view.s<12){const[x,y]=q[0];
+    const s=[...P.items].reverse().find(it=>it.t!=='t'&&it.t!=='i'&&near(it,x,y,9/view.s+it.w/2)),t=[...P.items].reverse().find(it=>(it.t==='t'||it.t==='i')&&hit(geo(it).box,[x-6,y-6,x+6,y+6]));
+    if(t&&!(s&&t.t==='i')){const b=geo(t).box;pick(P,[t,...P.items.filter(it=>{if(it===t||it.t==='t')return false;const c=mid(it);return c[0]>b[0]&&c[0]<b[2]&&c[1]>b[1]&&c[1]<b[3]})],t.t==='t'?t:null)}
+    else if(s)pick(P,[s]);else if(clip){pasteAt={P,x,y};pasteBar()}return}
+  const inside=(x,y)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if(q[i][1]>y!==q[j][1]>y&&x<(q[j][0]-q[i][0])*(y-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;return c};
+  pick(P,P.items.filter(it=>{if(!hit(geo(it).box,B))return false;const b=geo(it).box,L=it.t==='t'||it.t==='i'?[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]]:geo(it).pts;return L.filter(p=>inside(p[0],p[1])).length>=L.length*.6}))}
+$('selbar').onclick=e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(s==='paste'&&pasteAt){paste(pasteAt.P,pasteAt.x,pasteAt.y);return}if(!s||!sel)return;if(s==='copy'){copySel();return}const P=sel.P,t=sel.tbl;
+  if(s==='del'){commit({pid:P.id,rem:sel.items,add:[]});clearSel();need();return}
+  if(s==='dup'){const b=sel.box,dx=b[2]+26<W?24:b[0]>26?-24:0,dy=b[3]+26<H?24:b[1]>26?-24:0;let z=nextZ(P),ti=sel.items.indexOf(t);const add=sel.items.map(it=>({...bake({it,dx,dy,f:1}),i:uid(8),z:z++}));commit({pid:P.id,rem:[],add});need();pick(P,add,ti>=0?add[ti]:null);return}
+  const n={...t,cw:[...t.cw],rh:[...t.rh]},A2=s[0]==='r'?n.rh:n.cw,b=sel.box,room=s[0]==='r'?H-2-b[3]:W-2-b[2];
+  if(s[1]==='-'){if(A2.length<2)return;A2.pop()}
+  else{if(A2.length>29)return;const last=A2.at(-1);if(room>=last)A2.push(last);else{const sum=A2.reduce((a,v)=>a+v,0),k=sum/(sum+last);for(let i=0;i<A2.length;i++)A2[i]=rd(A2[i]*k);A2.push(rd(last*k))}}
+  settle(remap(t,n))};
+
+function overlay(){l.setTransform(1,0,0,1,0,0);l.clearRect(0,0,lc.width,lc.height);
+  if(act){at(l,act.i);l.save();l.beginPath();l.rect(0,0,W,H);l.clip();const t=act.t;
+    if(t==='pen'||t==='hi'){const pts=act.snap?act.snap.pts:act.pts.concat([act.b,...act.pred].map(p=>[p[0],p[1],act.pts.at(-1)[2]])),o=T[t];l.strokeStyle=t==='hi'?marker(o.c,act.bg):shade(o.c,act.bg);l.lineCap=l.lineJoin='round';for(const[w,p]of curve(pts,WD[t][o.w],t==='hi')){l.lineWidth=w;l.stroke(p)}}
+    if(t==='line')drawItem(l,{t:'l',k:T.line.k,c:T.line.c,w:WD.line[T.line.w],a:ruler()},act.bg);
+    if(t==='tab')drawItem(l,table(),act.bg);
+    if(t==='era'){l.beginPath();l.arc(act.b[0],act.b[1],WD.era[T.era.w]/view.s*fit(),0,7);l.fillStyle='#8883';l.fill();l.lineWidth=1.500/view.s;l.strokeStyle='#666';l.stroke()}
+    if(t==='sel'){if(act.mode==='lasso'){l.beginPath();act.path.forEach((p,i)=>i?l.lineTo(p[0],p[1]):l.moveTo(p[0],p[1]));l.setLineDash([6/view.s,5/view.s]);l.lineWidth=2/view.s;l.strokeStyle='#3d7be0';l.fillStyle='#3d7be022';l.fill();l.stroke();l.setLineDash([])}
+      else if(act.prev)for(const p of act.prev){l.save();l.translate(p.dx,p.dy);l.scale(p.f,p.f);drawItem(l,p.it,act.bg);l.restore()}}
+    l.restore()}
+  const bar=$('selbar');
+  if(sel&&!(act&&act.prev)){const i=list.indexOf(sel.P.id),b=sel.box,u=1/view.s;if(i<0){bar.hidden=true;return}at(l,i);
+    l.setLineDash([6*u,5*u]);l.lineWidth=1.800*u;l.strokeStyle='#3d7be0';l.strokeRect(b[0]-4*u,b[1]-4*u,b[2]-b[0]+8*u,b[3]-b[1]+8*u);l.setLineDash([]);
+    l.fillStyle='#3d7be0';l.beginPath();l.arc(b[2]+4*u,b[3]+4*u,9*u,0,7);l.fill();l.strokeStyle='#fff';l.lineWidth=2*u;l.stroke();
+    if(sel.tbl&&!act){let x=sel.tbl.x,y=sel.tbl.y;for(const c of sel.tbl.cw.slice(0,-1)){x+=c;l.beginPath();l.arc(x,b[1],5*u,0,7);l.fill()}for(const r of sel.tbl.rh.slice(0,-1)){y+=r;l.beginPath();l.arc(b[0],y,5*u,0,7);l.fill()}}
+    bar.hidden=!!act||moving;if(!bar.hidden){const w=bar.offsetWidth,sx=(b[0]-view.x)*view.s,sy=(b[1]+i*STEP-view.y)*view.s,ey=(b[3]+i*STEP-view.y)*view.s;bar.style.left=clamp(sx,8,Math.max(8,cw-w-8))+'px';bar.style.top=clamp(sy>66?sy-60:ey+18,8,Math.max(8,ch-56))+'px'}}
+  else if(pasteAt&&!act&&list.includes(pasteAt.P.id)){bar.hidden=moving;const w=bar.offsetWidth,sx=(pasteAt.x-view.x)*view.s,sy=(pasteAt.y+list.indexOf(pasteAt.P.id)*STEP-view.y)*view.s;bar.style.left=clamp(sx-w/2,8,Math.max(8,cw-w-8))+'px';bar.style.top=clamp(sy>62?sy-58:sy+16,8,Math.max(8,ch-56))+'px'}
+  else bar.hidden=true}
+
+/* ---------- Defterler ve sayfalar ---------- */
+let tt=0;
+function toast(m,b,fn,ms){const t=$('toast');t.hidden=false;t.firstElementChild.textContent=m;const q=t.lastElementChild;q.hidden=!b;q.textContent=b||'';q.onclick=()=>{t.hidden=true;fn()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms||(b?8000:4500))}
+let fid=ls.get('dd-klasor',null);
+const tint=c=>COV.some(x=>x[0]===c)?c:COV[0][0];
+const book=c=>`<div class="book" style="--c:${tint(c.renk)}"><button class="open" data-open="${esc(c.id)}"><span class="tag"><b>${esc(c.ad)}</b><span>${pagesOf(c.id).length} sayfa</span></span></button><button class="dots" data-edit="${esc(c.id)}" aria-label="${esc(c.ad)} defterini düzenle">${svg(IC.dots)}</button></div>`;
+const addTile=(id,t)=>`<button class="add" id="${id}">${svg('<path d="M12 5v14M5 12h14"/>')}${t}</button>`;
+function home(){const F=folders(),C=courses(),f=folder(fid);if(!f&&fid&&(ready||F.length)){fid=null;ls.set('dd-klasor',null)}
+  const any=F.length||C.length,L=f?inFolder(fid):inFolder(null);
+  $('wait').hidden=ready||any;$('first').hidden=!ready||!!any;$('hb').hidden=$('hd').hidden=!f;$('ht').textContent=f?f.ad:'Dosyalarım';
+  $('fold').hidden=!!f||!any;$('fold').innerHTML=f?'':F.map(d=>{const n=inFolder(d.id).length;return`<div class="dos" style="--c:${tint(d.renk)}">${n?'<span class="sheet"></span>':''}${n>1?'<span class="sheet"></span>':''}<button class="open" data-dir="${esc(d.id)}"><span class="tag"><b>${esc(d.ad)}</b><span>${n?n+' defter':'Boş'}</span></span></button><button class="dots" data-diredit="${esc(d.id)}" aria-label="${esc(d.ad)} dosyasını düzenle">${svg(IC.dots)}</button></div>`}).join('')+addTile('addf','Yeni dosya');
+  $('lt').hidden=!!f||!L.length;$('shelf').hidden=!f&&!L.length;$('shelf').innerHTML=L.map(book).join('')+(f?addTile('addc','Yeni defter')+addTile('addp','PDF aç'):'')}
+function goDir(f){fid=f;ls.set('dd-klasor',f);home();$('home').scrollTop=0}
+$('hb').onclick=()=>goDir(null);$('hd').onclick=()=>edit(fid,'k');
+$('fold').onclick=e=>{const o=e.target.closest('[data-dir]'),d=e.target.closest('[data-diredit]');if(o)goDir(o.dataset.dir);else if(d)edit(d.dataset.diredit,'k');else if(e.target.closest('#addf'))edit(null,'k')};
+$('shelf').onclick=e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-edit]');if(o)open(o.dataset.open);else if(d)edit(d.dataset.edit,'d');else if(e.target.closest('#addc'))edit(null,'d');else if(e.target.closest('#addp'))$('pf').click()};
+function newFolder(ad,renk){const id=uid();put('klasor/'+id,{ad,renk,o:(folders().at(-1)?.o||0)+1});return id}
+function newCourse(ad,renk,kl){const id=uid(),C=courses();put('dersler/'+id,{ad,renk,kl:kl||null,o:(C.at(-1)?.o||0)+1});addPage(id,null);return id}
+function addPage(c,after){const L=pagesOf(c),i=after?L.findIndex(p=>p.id===after):L.length-1,a=L[i]?.o??0,b=L[i+1]?.o??a+2,id=uid();
+  put('sayfalar/'+id,{ders:c,o:(a+b)/2,kagit:L[i]?.kagit||T.kagit,zemin:L[i]?.zemin||T.zemin,ol:Date.now()});const P=page(id);P.load=Promise.resolve();P.want=true;return id}
+$('first').onsubmit=e=>{e.preventDefault();const n=$('firstName').value.trim();if(!n){$('firstName').focus();return}$('firstName').value='';$('firstName').blur();goDir(newFolder(n,COV[1][0]))};
+let ec=null,er=COV[0][0],ek='d';
+const colr=()=>$('cols').innerHTML=COV.map(([c,n])=>`<button type="button" class="sw" data-c="${c}" aria-label="${n}" aria-pressed="${c===er}" style="--c:${c}"><i></i></button>`).join('');
+function edit(id,kind){ec=id;ek=kind;const K=kind==='k',c=id&&(K?folder(id):course(id));er=c?tint(c.renk):COV[((K?folders().length+1:inFolder(fid).length))%COV.length][0];
+  $('dt').textContent=c?(K?'Dosyayı düzenle':'Defteri düzenle'):K?'Yeni dosya':'Yeni defter';$('dl').textContent=K?'Dosyanın adı':'Defterin adı';$('dn').value=c?c.ad:'';$('dn').placeholder=K?'örneğin EMT':'örneğin Ders notları';
+  $('ds').textContent=c?'Kaydet':K?'Dosyayı oluştur':'Defteri aç';$('dd').hidden=!c;$('dd').textContent='Sil';$('dk').hidden=K||!c||!folders().length;
+  if(!K&&c){const h=homeOf(c);$('dks').innerHTML=(h?'':'<option value="">Dosyasız</option>')+folders().map(f=>`<option value="${esc(f.id)}"${f.id===h?' selected':''}>${esc(f.ad)}</option>`).join('')}
+  colr();$('dlg').showModal();if(!c)$('dn').focus()}
+$('cols').onclick=e=>{const b=e.target.closest('[data-c]');if(b){er=b.dataset.c;colr()}};
+$('dc').onclick=()=>$('dlg').close();
+$('dd').onclick=()=>{const id=ec,K=ek==='k',B=K?inFolder(id):[],n=K?B.length:pagesOf(id).length;
+  if($('dd').textContent==='Sil'&&n){$('dd').textContent=K?`${n} defteri de sil`:`${n} sayfayı da sil`;return}
+  const all=[(K?'klasor/':'dersler/')+id,...B.map(b=>'dersler/'+b.id)],set=v=>{for(const q of all)if(recs.get(q)?.data)patch(q,{del:v});home()};
+  $('dlg').close();set(Date.now());toast(K?'Dosya silindi':'Defter silindi','Geri al',()=>set(0))};
+$('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('dn').value.trim();if(!n){$('dn').focus();return}$('dlg').close();
+  if(ek==='k'){if(ec){patch('klasor/'+ec,{ad:n,renk:er});home()}else goDir(newFolder(n,er));return}
+  if(ec){const k=$('dks').value,was=homeOf(course(ec)),d={ad:n,renk:er};if(!$('dk').hidden)d.kl=k||null;patch('dersler/'+ec,d);home();if(d.kl&&d.kl!==was)toast(`Defter ${folder(d.kl).ad} dosyasına taşındı`)}
+  else open(newCourse(n,er,fid))};
+
+const title=c=>{const f=folder(c.kl);$('name').textContent=(f?f.ad+' · ':'')+c.ad};
+function open(id,pid){shut();if(!course(id)||course(id).del)return;cid=id;undoS=[];redoS=[];hist();sel=null;act=null;$('home').hidden=true;$('ed').hidden=false;title(course(id));
+  list=pagesOf(id).map(p=>p.id);if(!list.length&&(metaSeen||link==='off')){addPage(id,null);list=pagesOf(id).map(p=>p.id)}
+  cw=ch=1;view.s=1;view.x=0;size();view.s=fit();const i=list.indexOf(pid||ls.get('dd-yer',{})[id]);goTo(i<0?list.length-1:i);tools()}
+function close(){flushAll();stop();clearSel();fid=homeOf(course(cid));ls.set('dd-klasor',fid);cid=null;ls.set('dd-son',null);$('ed').hidden=true;$('home').hidden=false;$('pop').hidden=true;home();
+  for(const P of pages.values())if(P.bmp){P.bmp.width=P.bmp.height=0;P.bmp=null;P.stale=true}
+  for(const P of pages.values())if(P.hi){P.hi.c.width=0;P.hi=null}for(const[k,q]of pics2)if(!q.s2&&q.c){q.c.width=q.c.height=0;pics2.delete(k)}}
+function relist(){if(!cid)return;const c=course(cid);if(!c||c.del){close();return}title(c);const i=here(),k=list[i],off=view.y-i*STEP;list=pagesOf(cid).map(p=>p.id);
+  if(!list.length){addPage(cid,null);list=pagesOf(cid).map(p=>p.id)}
+  for(const id of list){const P=pages.get(id);if(P)P.stale=true}
+  const j=list.indexOf(k);if(j>=0)view.y=j*STEP+off;bound();if(!act)need()}
+function add(after){const id=addPage(cid,after);list=pagesOf(cid).map(p=>p.id);clearSel();goTo(list.indexOf(id),true)}
+function drop(id){patch('sayfalar/'+id,{del:Date.now()});clearSel();relist();toast('Sayfa silindi','Geri al',()=>{patch('sayfalar/'+id,{del:0});if(cid){relist();const i=list.indexOf(id);if(i>=0)goTo(i,true)}else home()})}
+$('back').innerHTML=$('hb').innerHTML=svg(IC.back);$('hd').innerHTML=svg(IC.dots);$('undo').innerHTML=svg(IC.undo);$('redo').innerHTML=svg(IC.redo);$('grid').innerHTML=svg(IC.grid);$('fot').innerHTML=svg(IC.foto);$('newp').innerHTML=svg(IC.plus);$('menu').innerHTML=svg(IC.dots);
+$('back').onclick=close;$('undo').onclick=()=>step(undoS,redoS,true);$('redo').onclick=()=>step(redoS,undoS,false);
+$('newp').onclick=()=>add(list[here()]);$('more').onclick=()=>add(list.at(-1));
+
+const PAP=[['cizgili','Çizgili'],['kareli','Kareli'],['noktali','Noktalı'],['duz','Düz']];let dl=null;
+function menu(){const p=$('pop'),id=list[here()],m=meta(id);p.dataset.id=id;
+  p.innerHTML=`<div><h2>${here()+1}. sayfanın kâğıdı</h2><div class="papers">${PAP.map(([k,n])=>`<button data-p="${k}" aria-pressed="${m.kagit===k}"><i class="p-${k}"></i>${n}</button>`).join('')}</div></div>
+  <div><h2>Sayfa rengi</h2><div class="bgs">${Object.entries(BG).map(([k,[c,n]])=>`<button data-b="${k}" aria-label="${n}" title="${n}" aria-pressed="${bgOf(id)===k}" style="--c:${c}"></button>`).join('')}</div></div>
+  ${list.length>1?'<button class="plain" id="hepsi">Kâğıdı ve rengi tüm deftere uygula</button>':''}
+  <label class="row">Parmakla da yaz<input type="checkbox" id="fing" ${T.finger?'checked':''}></label>
+  <label class="row">Karalayınca sil<input type="checkbox" id="kar" ${T.karala?'checked':''}></label>
+  ${courses().length>1?`<label class="row">Sayfayı taşı<select id="mv"><option value="">Defter seç</option>${[...folders(),{id:null,ad:'Dosyasız'}].map(f=>{const L=inFolder(f.id).filter(c=>c.id!==cid);return L.length?`<optgroup label="${esc(f.ad)}">${L.map(c=>`<option value="${esc(c.id)}">${esc(c.ad)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>`:''}
+  ${dl||APP?'<button class="plain" id="pdf">Defteri PDF olarak kaydet</button>':''}<button class="plain danger" id="delp">Bu sayfayı sil</button>`}
+$('menu').onclick=()=>{const p=$('pop');p.hidden=!p.hidden&&!['pal','foto'].includes(p.dataset.id);$('menu').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)menu()};
+const shut=()=>{$('pop').hidden=true;$('menu').setAttribute('aria-expanded',false)};
+$('pop').onclick=e=>{if(e.target.id==='fp'){fromClipboard();return}if(e.target.id==='fs'){$('ff').click();return}if(e.target.id==='fd'){$('pf').click();return}
+  const id=$('pop').dataset.id,b=e.target.closest('[data-p]'),z=e.target.closest('[data-b]'),pc=e.target.closest('[data-pc]');
+  if(pc){setColor(pc.dataset.pc);shut()}
+  if(z){patch('sayfalar/'+id,{zemin:z.dataset.b});T.zemin=z.dataset.b;tools();page(id).stale=true;need();menu()}
+  if(e.target.id==='hepsi'){const m=meta(id);for(const q of list)if(q!==id)patch('sayfalar/'+q,{kagit:m.kagit,zemin:bgOf(id)});relist();shut();toast('Tüm sayfalara uygulandı')}
+  if(b){patch('sayfalar/'+id,{kagit:b.dataset.p});T.kagit=b.dataset.p;tools();page(id).stale=true;need();menu()}
+  if(e.target.id==='delp'){shut();drop(id)}if(e.target.id==='pdf'){shut();pdf()}};
+$('pop').onchange=e=>{const id=$('pop').dataset.id;if(e.target.id==='own'){setColor(e.target.value);shut();return}if(e.target.id==='kar'){T.karala=e.target.checked;tools()}if(e.target.id==='fing'){T.finger=e.target.checked;tools()}
+  if(e.target.id==='mv'&&e.target.value){const c=e.target.value,from=meta(id);patch('sayfalar/'+id,{ders:c,o:(pagesOf(c).at(-1)?.o||0)+1});shut();clearSel();relist();toast(`Sayfa ${course(c).ad} defterine taşındı`,'Geri al',()=>{patch('sayfalar/'+id,{ders:from.ders,o:from.o});relist()})}};
+
+let io=null;
+function thumb(P){const c=$('all').open&&$('thumbs').querySelector(`[data-go="${P.id}"] canvas`);if(!c)return;c.width=320;c.height=452;const q=c.getContext('2d');q.scale(.32,.32);small=true;try{paint(q,P)}finally{small=false}}
+$('grid').onclick=()=>{const h=here(),f=new Intl.DateTimeFormat('tr',{day:'numeric',month:'short'});
+  $('thumbs').innerHTML=list.map((id,i)=>`<button data-go="${esc(id)}" aria-current="${i===h}" aria-label="${i+1}. sayfaya git"><canvas></canvas><span><b>${i+1}</b> · ${f.format(meta(id).ol||0)}</span></button>`).join('');$('all').showModal();io?.disconnect();
+  io=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){io.unobserve(e.target);const P=page(e.target.dataset.go);load(P).then(()=>thumb(P))}},{root:$('all'),rootMargin:'200px'});
+  for(const b of $('thumbs').children)io.observe(b);$('thumbs').children[h]?.scrollIntoView({block:'center'})};
+$('thumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(b){$('all').close();goTo(list.indexOf(b.dataset.go))}};
+$('allx').onclick=()=>$('all').close();
+
+/* Dosya verme: Claude içinde indirme izniyle, ana ekran uygulamasında paylaş menüsüyle (Dosyalara Kaydet). */
+async function give(name,blob,done){
+  if(dl){await dl.save({filename:name,data:blob});done();return}
+  const f=new File([blob],name,{type:blob.type});
+  toast('Dosya hazır','Kaydet',async()=>{try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}done()}catch(e){if(e.name!=='AbortError')toast('Dosya kaydedilemedi, tekrar dene')}},6e4)}
+const okPath=p=>/^(klasor|dersler|sayfalar)\/[a-z0-9]{4,20}$|^murekkep\/[a-z0-9]{4,20}\/p\/[a-z0-9]{4,20}$/.test(p);
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-')};
+const b64=async b=>{const u=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});return u.slice(u.indexOf(',')+1)};
+async function backup(){const C=courses(),docs=[],foto=[],have=new Set();let n=0;const all=C.flatMap(c=>pagesOf(c.id));
+  try{for(const f of folders())docs.push({path:'klasor/'+f.id,data:recs.get('klasor/'+f.id).data});for(const c of C)docs.push({path:'dersler/'+c.id,data:recs.get('dersler/'+c.id).data});
+    for(const m of all){toast(`Yedek hazırlanıyor: ${++n}/${all.length}`);const P=page(m.id);await load(P);if(db)await pull(P);if(P.dirty.size)flush(P);
+      docs.push({path:'sayfalar/'+m.id,data:meta(m.id)});for(const r of recs.values())if(r.path.startsWith('murekkep/'+m.id+'/')&&!r.del&&r.data)docs.push({path:r.path,data:r.data});
+      for(const r of[...P.items.filter(x=>x.t==='i').map(x=>x.r),m.pdf])if(r&&!have.has(r)){have.add(r);const{blob}=await blobOf(r);if(blob)foto.push({id:r,tip:blob.type,b:await b64(blob)})}}
+    await give('Ders-defteri-yedek-'+today()+'.json',new Blob([JSON.stringify({uygulama:'ders-defteri',surum:1,docs,foto})],{type:'application/json'}),()=>{ls.set('dd-yedek',Date.now());toast('Yedek kaydedildi')})}
+  catch(e){if(e?.code!=='declined')toast('Yedek alınamadı, tekrar dene');else $('toast').hidden=true}}
+async function restore(file){let o;try{o=JSON.parse(await file.text())}catch(e){}
+  if(o?.uygulama!=='ders-defteri'||!Array.isArray(o.docs)){toast('Bu dosya bir Ders defteri yedeği değil');return}
+  let n=0;toast('Yedek yükleniyor…');for(const d of o.docs)if(d&&okPath(d.path)&&d.path.startsWith('sayfalar/')&&recs.has(d.path))await load(page(d.path.slice(9)));
+  for(const d of o.docs){if(!d||!okPath(d.path)||!d.data||typeof d.data!=='object')continue;const c=recs.get(d.path);if(c&&!c.del&&c.data&&!c.data.del&&c.data.u>=d.data.u)continue;
+    put(d.path,bare(d.data));if(d.path.startsWith('sayfalar/'))n++}
+  for(const f of Array.isArray(o.foto)?o.foto:[])if(f&&/^[a-z0-9]{4,20}$/.test(f.id)&&/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.tip)&&typeof f.b==='string')try{const s2=atob(f.b),a=new Uint8Array(s2.length);for(let i=0;i<a.length;i++)a[i]=s2.charCodeAt(i);photos.delete(f.id);const had=await idbDo('readonly',s=>s.getKey('foto/'+f.id));await savePhoto(f.id,new Blob([a],{type:f.tip}));if(!APP&&!had)ls.set('dd-yukle',[...waitUp(),f.id])}catch(e){}
+  sendPhotos();pages.clear();home();toast(n?`${n} sayfa geri yüklendi`:'Defterlerin zaten güncel')}
+$('yb').onclick=()=>{const t=ls.get('dd-yedek',0),g2=Math.floor((Date.now()-t)/864e5);
+  $('yt').textContent=(APP?'Defterlerin yalnızca bu cihazda durur. Yedeği Dosyalar uygulamasına ya da iCloud Drive’a kaydet. ':'Tüm defterlerini tek dosyaya kaydeder. Bu dosyayı ana ekran uygulamasında geri yükleyebilirsin. ')+(t?`Son yedek: ${g2<1?'bugün':g2+' gün önce'}.`:'Henüz yedek almadın.');$('ya').hidden=!(courses().length||folders().length)||!(APP||dl);$('yed').showModal()};
+$('yx').onclick=()=>$('yed').close();$('ya').onclick=()=>{$('yed').close();backup()};$('yy').onclick=()=>$('yf').click();
+$('yf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){$('yed').close();restore(f)}};
+
+async function pdf(){const L=[...list],ad=course(cid).ad,c=document.createElement('canvas');c.width=1654;c.height=2339;const q=c.getContext('2d'),E=new TextEncoder,parts=[],off=[];let n=0;
+  const w=s=>{const b=typeof s==='string'?E.encode(s):s;parts.push(b);n+=b.length},obj=(k,s)=>{off[k]=n;w(k+' 0 obj\n'+s+'\nendobj\n')};
+  try{w('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${L.length}/Kids[${L.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+    for(let i=0;i<L.length;i++){toast(`PDF hazırlanıyor: ${i+1}/${L.length}`);const P=page(L[i]);await load(P);await photosOf(P);await pdfReady(P);q.setTransform(1.654,0,0,1.654,0,0);paint(q,P);
+      const b=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.88))).arrayBuffer()),k=3+i*3,s='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+      obj(k,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${k+2} 0 R>>>>/Contents ${k+1} 0 R>>`);obj(k+1,`<</Length ${s.length}>>\nstream\n${s}\nendstream`);
+      off[k+2]=n;w(`${k+2} 0 obj\n<</Type/XObject/Subtype/Image/Width 1654/Height 2339/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>\nstream\n`);w(b);w('\nendstream\nendobj\n')}
+    const x=n,m=off.length;w(`xref\n0 ${m}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+    $('toast').hidden=true;await give((ad.replace(/[^\p{L}\p{N} ._-]/gu,' ').trim()||'Defter')+'.pdf',new Blob(parts,{type:'application/pdf'}),()=>toast('PDF kaydedildi'))}
+  catch(e){if(e?.code!=='declined')toast('PDF kaydedilemedi, tekrar dene');else $('toast').hidden=true}}
+
+/* ---------- Başlangıç ---------- */
+addEventListener('keydown',e=>{if(!cid||/INPUT|SELECT/.test(e.target.tagName)||e.target.closest?.('#box'))return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+  if((e.metaKey||e.ctrlKey)&&k==='c'&&sel){e.preventDefault();copySel()}if((e.metaKey||e.ctrlKey)&&k==='v'&&clip&&!e.target.closest?.('#box')){clearTimeout(vt);vt=setTimeout(pasteMid,150)}if((k==='delete'||k==='backspace')&&sel){e.preventDefault();$('selbar').querySelector('[data-s=del]').click()}if(k==='escape'){shut();clearSel()}});
+const leave=()=>{flushAll();if(timer){clearTimeout(timer);timer=0}pump()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')leave();else{sendPhotos();if(cid)for(const id of list.slice(Math.max(0,here()-1),here()+2)){const P=page(id);if(P.want)pull(P)}}});
+addEventListener('pagehide',leave);
+async function start(d){d=d||{};hist();tools();status();idb=await openIdb();
+  if(idb){for(const pre of['klasor/','dersler/','sayfalar/'])for(const r of await idbDo('readonly',s=>s.getAll(span(pre)))||[])if(!recs.has(r.path))recs.set(r.path,{...r,ok:false,pt:0});
+    if(!APP)for(const r of await idbDo('readonly',s=>s.index('dirty').getAll(1))||[])if(!recs.has(r.path))recs.set(r.path,{...r,ok:false,pt:0})}
+  home();const s=ls.get('dd-son',null),c=d.cid||(s&&Date.now()-s.t<108e5&&s.cid);if(c&&pagesOf(c).length)open(c,d.pid);
+  window.claude?.use?.('downloads').then(x=>dl=x,()=>{});connect()}
+/* Ana ekran uygulaması: kurulum ekranı, kalıcı depo, çevrimdışı çalışma, güncelleme */
+{const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches,tab=matchMedia('(pointer:coarse)').matches;
+  if(!alone&&tab){$('kur').hidden=false;$('kurx').onclick=()=>$('kur').hidden=true}
+  navigator.storage?.persist?.().catch(()=>{});
+  if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let go=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&go)location.reload()});
+    navigator.serviceWorker.register('sw.js').then(r=>{const offer=w=>{if(w&&had)toast('Yeni sürüm hazır','Yenile',()=>{flushAll();go=true;setTimeout(()=>w.postMessage('gec'),400)},3e4)};offer(r.waiting);
+      r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{flushAll();return{cid,pid:cid?list[here()]:null}});
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
