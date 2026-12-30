@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-app>
+<html lang="tr" data-app data-s="fd774d7d60">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -974,11 +974,13 @@ async function start(d){d=d||{};hist();tools();status();idb=await openIdb();
 {const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches,tab=matchMedia('(pointer:coarse)').matches;
   if(!alone&&tab){$('kur').hidden=false;$('kurx').onclick=()=>$('kur').hidden=true}
   navigator.storage?.persist?.().catch(()=>{});
-  if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let go=false;
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&go)location.reload()});
-    navigator.serviceWorker.register('sw.js').then(r=>{const offer=w=>{if(w&&had)toast('Yeni sürüm hazır','Yenile',()=>{flushAll();go=true;setTimeout(()=>w.postMessage('gec'),400)},3e4)};offer(r.waiting);
-      r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
-      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}
+  if('serviceWorker'in navigator){
+    // yeni sürüm arka planda hemen devreye girer; açık duran eski sayfaya yalnızca haber verilir
+    let told=false;const look=async()=>{try{const v=(await(await fetch('surum.json',{cache:'no-store'})).json()).s;if(told||!v||v===document.documentElement.dataset.s)return;
+        if(!$('kur').hidden){if(!sessionStorage.getItem('dd-y')){sessionStorage.setItem('dd-y',1);location.reload()}return}
+        told=true;toast('Yeni sürüm hazır','Yenile',()=>{flushAll();setTimeout(()=>location.reload(),500)},3e4)}catch(e){}};
+    navigator.serviceWorker.addEventListener('controllerchange',look);
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().then(look,()=>{})})}).catch(()=>{});setTimeout(look,3000)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{flushAll();return{cid,pid:cid?list[here()]:null}});
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
