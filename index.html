@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme:dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ders defteri">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="simge-180.png">
@@ -45,6 +46,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 #home{height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 22px) max(5vw,18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(5vw,18px,env(safe-area-inset-left,0px))}
 #home header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
 #home h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:600;margin:0;flex:1;letter-spacing:-.02em}
+#ust{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 14px);background:var(--bg);z-index:2}
 .stat{font-size:14px;color:var(--soft)}
 #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:30px 26px;max-width:1240px}
 .book{position:relative;aspect-ratio:3/4}
@@ -81,6 +83,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 <ol><li>Safari’de <b>Paylaş</b> düğmesine dokun.</li><li><b>Ana Ekrana Ekle</b>’yi seç.</li><li>“Web uygulaması olarak aç” seçeneği çıkarsa açık kalsın, sonra <b>Ekle</b>’ye dokun.</li><li>Bundan sonra defteri ana ekrandaki simgesinden aç.</li></ol>
 <p>Tarayıcıda yazdıkların ana ekrandaki uygulamada görünmez, bu yüzden önce kur.</p><button class="plain" id="kurx">Yine de tarayıcıda aç</button></div></section>
 <main id="home">
+  <div id="ust"></div>
   <header><button class="ib" id="hb" aria-label="Dosyalarıma dön" hidden></button><h1 id="ht">Dosyalarım</h1><button class="ib" id="hd" aria-label="Dosyayı düzenle" hidden></button><span class="stat" id="stat1" role="status"></span><button class="plain" id="yb">Yedek</button></header>
   <div id="wait" class="stat">Defterlerin yükleniyor…</div>
   <form id="first" hidden>
@@ -93,8 +96,9 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 </main>
 
 <style>
-#ed{height:100%;display:flex;flex-direction:column}
-#bar{display:flex;flex-wrap:wrap;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 4px) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));z-index:3}
+#ed{height:100%;display:flex;flex-direction:column;padding-top:var(--ust,97px)}
+/* iPadOS 26, üst kenarda sabit (fixed), tam genişlikte ve opak bir öğe bulamazsa oraya kendi bulanıklığını koyar */
+#bar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 4px) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));z-index:3}
 .lead{display:flex;align-items:center;flex:1 1 120px;gap:4px}
 .lead div{line-height:1.2}.lead b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lead .stat{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -525,6 +529,7 @@ function size(){if($('ed').hidden)return;const r=stage.getBoundingClientRect(),o
   cw=r.width;ch=r.height;dpr=Math.min(2,window.devicePixelRatio||1);for(const c of[base,lc]){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr)}
   view.s=fit()*of;view.y=my;bound();draw()}
 const ro=new ResizeObserver(size);ro.observe(stage);
+const barH=()=>{const h=$('bar').offsetHeight;if(h)$('ed').style.setProperty('--ust',h+'px')},rb=new ResizeObserver(barH);rb.observe($('bar'));
 function bound(){const vw=cw/view.s,vh=ch/view.s,m=14/view.s;view.x=vw>=W+2*m?(W-vw)/2:clamp(view.x,-m,W-vw+m);
   view.y=clamp(view.y,-m,Math.max(-m,list.length*STEP+120/view.s-vh))}
 function need(){if(!raf)raf=requestAnimationFrame(draw)}
@@ -870,7 +875,7 @@ $('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('dn').v
   else open(newCourse(n,er,fid))};
 
 const title=c=>{const f=folder(c.kl);$('name').textContent=(f?f.ad+' · ':'')+c.ad};
-function open(id,pid){shut();if(!course(id)||course(id).del)return;cid=id;undoS=[];redoS=[];hist();sel=null;act=null;$('home').hidden=true;$('ed').hidden=false;title(course(id));
+function open(id,pid){shut();if(!course(id)||course(id).del)return;cid=id;undoS=[];redoS=[];hist();sel=null;act=null;$('home').hidden=true;$('ed').hidden=false;barH();title(course(id));
   list=pagesOf(id).map(p=>p.id);if(!list.length&&(metaSeen||link==='off')){addPage(id,null);list=pagesOf(id).map(p=>p.id)}
   cw=ch=1;view.s=1;view.x=0;size();view.s=fit();const i=list.indexOf(pid||ls.get('dd-yer',{})[id]);goTo(i<0?list.length-1:i);tools()}
 function close(){flushAll();stop();clearSel();fid=homeOf(course(cid));ls.set('dd-klasor',fid);cid=null;ls.set('dd-son',null);$('ed').hidden=true;$('home').hidden=false;$('pop').hidden=true;home();
